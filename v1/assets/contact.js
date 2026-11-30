@@ -13,7 +13,7 @@ if (form) {
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   let sending = false;
 
-  const LABELS = { "c-name": "Full name", "c-email": "Email", "c-phone": "Phone", "c-area": "Who it is for", "c-message": "Message", "c-consent": "Consent" };
+  const LABELS = { "c-name": "Full name", "c-email": "Email", "c-phone": "Phone", "c-topic": "Topic", "c-message": "Message", "c-consent": "Consent" };
   const MESSAGES = {
     captcha_failed: "The spam check did not pass. Reload the page and try again.",
     invalid_fields: "Some fields need attention. Check the form and try again.",
@@ -49,12 +49,7 @@ if (form) {
     check("c-email", !v("c-email") ? "Type your email." : !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v("c-email")) ? "The email is incomplete. Use the full address, like name@company.com." : "");
     const digits = v("c-phone").replace(/\D/g, "");
     check("c-phone", v("c-phone") && (digits.length < 7 || digits.length > 15) ? "Check the phone number, or leave it empty." : "");
-    const area = form.querySelector('input[name="department"]:checked');
-    $("c-area").classList.toggle("vt-field--error", !area);
-    const areaHelp = $("c-area-help");
-    if (!("orig" in areaHelp.dataset)) areaHelp.dataset.orig = areaHelp.textContent;
-    areaHelp.textContent = area ? areaHelp.dataset.orig : "Error: Choose the area you want to reach, or Not sure.";
-    if (!area) errs.push({ id: "area-sales", label: "Who it is for: choose an area, or Not sure." });
+    check("c-topic", !v("c-topic") ? "Choose a topic." : "");
     check("c-message", v("c-message").length < 2 ? "Write your message." : v("c-message").length > 4000 ? "Keep the message under 4,000 characters." : "");
     const consent = $("c-consent").checked;
     $("c-consent-field").classList.toggle("is-error", !consent);
@@ -71,16 +66,7 @@ if (form) {
   }
 
   form.addEventListener("input", (e) => { if (e.target.closest(".vt-field--error")) setError(e.target.id, ""); });
-  const areaNote = form.querySelector("[data-area-note]");
-  form.addEventListener("change", (e) => {
-    if (e.target.id === "c-consent" && e.target.checked) $("c-consent-field").classList.remove("is-error");
-    if (e.target.name === "department") {
-      $("c-area").classList.remove("vt-field--error");
-      const h = $("c-area-help"); if ("orig" in h.dataset) h.textContent = h.dataset.orig;
-      const name = e.target.nextElementSibling.querySelector(".area__name").textContent;
-      if (areaNote) areaNote.textContent = e.target.value === "not_sure" ? "Your message goes to the front office, who passes it on." : `Your message goes to ${name}.`;
-    }
-  });
+  form.addEventListener("change", (e) => { if (e.target.id === "c-consent" && e.target.checked) $("c-consent-field").classList.remove("is-error"); });
 
   function busy(on) {
     sending = on;
@@ -99,7 +85,7 @@ if (form) {
     busy(true);
     const fields = {
       full_name: $("c-name").value.trim(), email: $("c-email").value.trim(), company: $("c-company").value.trim(),
-      phone: $("c-phone").value.trim(), department: form.querySelector('input[name="department"]:checked').value, message: $("c-message").value.trim(), consent: true,
+      phone: $("c-phone").value.trim(), topic: $("c-topic").value, message: $("c-message").value.trim(), consent: true,
     };
     let res, data = {};
     try {
@@ -117,10 +103,8 @@ if (form) {
 
     sent.querySelector("[data-sent-ref]").textContent = data.reference || "—";
     sent.querySelector("[data-sent-title]").textContent = `Thanks, ${fields.full_name.split(" ")[0]}. We got it.`;
-    const areaName = form.querySelector('input[name="department"]:checked + label .area__name').textContent;
-    sent.querySelector("[data-sent-text]").textContent = fields.department === "not_sure"
-      ? `A confirmation is on its way to ${fields.email}. The front office will pass your message to the right team.`
-      : `A confirmation is on its way to ${fields.email}. Your message went to ${areaName}, and they'll reply by email.`;
+    sent.querySelector("[data-sent-text]").textContent =
+      `A confirmation is on its way to ${fields.email}. We'll reply from the Truss Tech office.`;
     form.hidden = true;
     sent.hidden = false;
     sent.focus();
@@ -129,7 +113,6 @@ if (form) {
 
   sent.querySelector("[data-contact-again]").addEventListener("click", () => {
     form.reset();
-    if (areaNote) areaNote.textContent = "Your message goes to the area you choose.";
     sent.hidden = true;
     form.hidden = false;
     $("c-name").focus();
