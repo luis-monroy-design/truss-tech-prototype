@@ -529,3 +529,15 @@ body.is-locked .gate { flex:1; display:flex; flex-direction:column; align-items:
 .mirror__meta { margin:2px 0 0; color:var(--label-2); font-size:12px; overflow-wrap:anywhere; }
 @media (max-width: 860px) { .apps a { padding:0 9px; } }
 @media (max-width: 520px) { .topbar .logo { display:none; } }
+
+/* ---------- Contact messages: area of the company ---------- */
+.dept { display:inline-flex; align-items:center; height:20px; padding:0 8px; border-radius:6px; font-size:12px; font-weight:500; white-space:nowrap;
+  background:color-mix(in srgb, var(--dc, #8e8e93) 14%, transparent); color:color-mix(in srgb, var(--dc, #8e8e93) 75%, var(--label)); }
+.d-sub .dept { vertical-align:1px; }
+.dept[data-d="sales"] { --dc:#2f7d4f; } .dept[data-d="engineering"] { --dc:#2563a6; } .dept[data-d="production"] { --dc:#b26a00; }
+.dept[data-d="delivery"] { --dc:#7a4fb0; } .dept[data-d="accounting"] { --dc:#a33b5f; } .dept[data-d="purchasing"] { --dc:#0f7c86; }
+.dept[data-d="hr"] { --dc:#9a5b2a; } .dept[data-d="management"] { --dc:#3d3d45; } .dept[data-d="not_sure"] { --dc:#8e8e93; }
+.row[aria-current="true"] .dept { background:rgba(255,255,255,.2); color:var(--sel-fg-2) !important; }
+.dept-filter select, .dept-select select { height:30px; padding:0 28px 0 10px; border:0; border-radius:8px; background:var(--fill) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%238e8e93' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m7 8 3-3 3 3M7 12l3 3 3-3'/%3E%3C/svg%3E") right 8px center/14px no-repeat; appearance:none; font:inherit; font-size:13px; color:var(--label); max-width:100%; }
+.dept-filter.is-on select { background-color:var(--label); color:var(--bg, #fff); }
+.dept-select select { width:100%; height:34px; font-weight:500; }

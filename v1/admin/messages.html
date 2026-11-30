@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cal+Sans&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="admin.css?v=9">
+<link rel="stylesheet" href="admin.css?v=10">
 <script>
   // Apply saved appearance before the first paint (no flash). Per-browser preference only.
   try {
@@ -148,6 +148,7 @@
       </label>
       <div class="filters" id="filters" role="tablist" aria-label="Filter by status"></div>
       <div class="list-meta">
+        <label class="dept-filter"><span class="sr-only">Filter by area</span><select id="dept"><option value="all">All areas</option></select></label>
         <label class="sort"><span class="sr-only">Sort</span>
           <select id="sort">
             <option value="received">Sort by Date Received</option>
@@ -199,6 +200,6 @@
   <button class="toast__undo" id="toast-undo" type="button" hidden>Undo</button>
 </div>
 
-<script type="module" src="admin.js?v=9"></script>
+<script type="module" src="admin.js?v=10"></script>
 </body>
 </html>

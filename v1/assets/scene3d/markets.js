@@ -1,6 +1,6 @@
 // Truss Tech · market cards: a small 3D model per market that assembles when it scrolls into view and turns
 // with the pointer. One shared WebGL renderer draws every card into its own 2D canvas (no context per card).
-import { THREE, mergeGeometries, rng, clamp01, ease, materials, roofTruss, floorTruss, shadowAll, metalReflections, boxUV } from "./kit.js?v=1795574549";
+import { THREE, mergeGeometries, rng, clamp01, ease, materials, roofTruss, floorTruss, shadowAll, metalReflections, boxUV } from "./kit.js?v=1796072641";
 
 // ---------------------------------------------------------------- helpers
 function placed(geo, x, y, z, rotY = 0) { const g = geo.clone(); if (rotY) g.rotateY(rotY); g.translate(x, y, z); return g; }
@@ -13,9 +13,9 @@ function trussRun(t, { x = 0, y = 0, z0, z1, step }, M) {
   return g;
 }
 const glassMat = new THREE.MeshStandardMaterial({ color: 0x1d232a, roughness: 0.15, metalness: 0.6 });
-// Sheathed box walls (OSB) with dark window openings on the long faces.
+// Walls (work by others) as plain grey massing with dark window openings, so only the trusses read as product.
 function walls({ w, l, h, y = 0, wallMat, windows = 3, winH = 1.2, winY = 0.9 }, M) {
-  const g = new THREE.Group(), T = 0.14, mat = wallMat || M.osb;
+  const g = new THREE.Group(), T = 0.14, mat = wallMat || M.massing; // walls are by others: plain grey
   const add = (geo, x, z) => { const m = new THREE.Mesh(boxUV(geo, mat === M.concrete ? 7 : 1.4), mat); m.position.set(x, y + h / 2, z); g.add(m); };
   add(new THREE.BoxGeometry(w, h, T), 0, l / 2 - T / 2); add(new THREE.BoxGeometry(w, h, T), 0, -l / 2 + T / 2);
   add(new THREE.BoxGeometry(T, h, l - 2 * T), w / 2 - T / 2, 0); add(new THREE.BoxGeometry(T, h, l - 2 * T), -w / 2 + T / 2, 0);
@@ -62,7 +62,7 @@ function buildMulti(M) {
 function buildCommercial(M) {
   const root = new THREE.Group(), parts = [], W = 14, L = 26, H = 5;
   root.add(slab(W, L, 0.3, M));
-  const w = walls({ w: W, l: L, h: H, y: 0.3, wallMat: M.concrete, windows: 4, winH: 3.2, winY: 0.3 }, M);
+  const w = walls({ w: W, l: L, h: H, y: 0.3, windows: 4, winH: 3.2, winY: 0.3 }, M);
   root.add(w); parts.push({ obj: w, delay: 0 });
   const t = roofTruss({ half: W / 2, pitch: 0.14, seed: 9 });
   const n = 8;
@@ -79,7 +79,7 @@ function buildSenior(M) {
     const w = walls({ w: 6.8, l: 8, h: 2.5, y: 0.25, windows: 2 }, M);
     const roof = trussRun(t, { y: 2.75, z0: -3.8, z1: 3.8, step: 0.61 }, M);
     const porch = trussRun(tp, { x: 0, y: 2.75, z0: 4.2, z1: 6, step: 0.61 }, M);
-    for (const px of [-1.6, 1.6]) { const post = new THREE.Mesh(new THREE.BoxGeometry(0.14, 2.5, 0.14), M.wood2); post.position.set(px, 1.5, 5.9); porch.add(post); }
+    for (const px of [-1.6, 1.6]) { const post = new THREE.Mesh(new THREE.BoxGeometry(0.14, 2.5, 0.14), M.massing); post.position.set(px, 1.5, 5.9); porch.add(post); }
     c.add(slab(6.8, 10, 0.25, M), w, roof, porch); root.add(c);
     parts.push({ obj: w, delay: k * 0.25 }, { obj: roof, delay: 0.4 + k * 0.25 }, { obj: porch, delay: 0.7 + k * 0.25 });
   });

@@ -23,8 +23,14 @@ const MSG = KIND === "messages";
 const NOUN = MSG ? { one: "message", many: "messages", All: "All messages", app: "Messages", App: "Contact Messages" }
   : { one: "request", many: "requests", All: "All requests", app: "Quote requests", App: "Quote Requests" };
 const TOPIC = { general: "General question", order: "Existing order or delivery", supplier: "Supplier or partnership", careers: "Careers", other: "Other" };
+// Area of the company the sender chose (contact_messages.department). Staff can move a message to another area.
+const DEPT = {
+  sales: "Sales and estimating", engineering: "Engineering and design", production: "Production", delivery: "Delivery and dispatch",
+  accounting: "Accounting and billing", purchasing: "Purchasing and suppliers", hr: "Human resources", management: "Management", not_sure: "Not sure",
+};
+const deptTag = (d) => `<span class="dept" data-d="${esc(d)}">${esc(DEPT[d] || d)}</span>`;
 const MIRROR = { sent: "Saved in the current site database", failed: "Copy to the current site database failed", pending: "Copy pending", disabled: "Copy to the current site database is off" };
-const RPC_NAME = MSG ? { admin_set_status: "admin_contact_set_status", admin_assign: "admin_contact_assign", admin_add_note: "admin_contact_add_note", admin_mark_opened: "admin_contact_mark_opened" } : {};
+const RPC_NAME = MSG ? { admin_set_department: "admin_contact_set_department", admin_set_status: "admin_contact_set_status", admin_assign: "admin_contact_assign", admin_add_note: "admin_contact_add_note", admin_mark_opened: "admin_contact_mark_opened" } : {};
 const STATUSES = MSG ? [
   { id: "new", label: "New" },
   { id: "replied", label: "Replied" },
@@ -58,7 +64,7 @@ const store = {
 const isPhone = () => matchMedia("(max-width: 860px)").matches;
 
 const state = {
-  rows: [], loaded: false, error: null, filter: "all", q: "", sort: store.get("tt-admin-sort") || "received",
+  rows: [], loaded: false, error: null, filter: "all", dept: store.get("tt-admin-dept") || "all", q: "", sort: store.get("tt-admin-sort") || "received",
   selected: null, me: "", role: null, email: "", staff: [], drafts: {}, syncedAt: null,
   auto: store.get("tt-admin-auto") !== "off",
 };
@@ -144,14 +150,15 @@ function highlight(text, q) {
 }
 
 // ---------- Derived ----------
+const inDept = (r) => !MSG || state.dept === "all" || r.department === state.dept;
 function matches(r, q) {
   if (!q) return true;
-  return [r.company, r.full_name, r.reference, r.job_site, r.email, r.phone, r.message, TOPIC[r.topic], r.assignee_name, ...(r.plan_files || []).map((f) => f.file_name)]
+  return [r.company, r.full_name, r.reference, r.job_site, r.email, r.phone, r.message, TOPIC[r.topic], DEPT[r.department], r.assignee_name, ...(r.plan_files || []).map((f) => f.file_name)]
     .some((v) => (v || "").toLowerCase().includes(q));
 }
 function visibleRows() {
   const q = state.q.trim().toLowerCase();
-  let rows = state.rows.filter((r) => matches(r, q));
+  let rows = state.rows.filter((r) => matches(r, q) && inDept(r));
   rows = state.filter === "all" ? rows.filter((r) => r.status !== "spam") : rows.filter((r) => r.status === state.filter);
   const by = {
     received: (a, b) => b.created_at.localeCompare(a.created_at),
@@ -165,7 +172,7 @@ const current = () => state.rows.find((r) => r.reference === state.selected) || 
 // ---------- Render: list ----------
 function renderFilters() {
   const q = state.q.trim().toLowerCase();
-  const base = state.rows.filter((r) => matches(r, q));
+  const base = state.rows.filter((r) => matches(r, q) && inDept(r));
   const count = (id) => id === "all" ? base.filter((r) => r.status !== "spam").length : base.filter((r) => r.status === id).length;
   $("#filters").innerHTML = FILTERS.map((f) => `
     <button class="chip" role="tab" type="button" data-filter="${f.id}" aria-selected="${state.filter === f.id}">
@@ -179,6 +186,16 @@ function renderFilters() {
     </button>`;
   }).join("");
   $("#list-title").textContent = state.filter === "all" ? NOUN.All : LABEL[state.filter];
+  const dsel = $("#dept");
+  if (dsel) {
+    const all = state.rows.filter((r) => matches(r, q) && r.status !== "spam");
+    dsel.innerHTML = `<option value="all">All areas (${all.length})</option>` + Object.entries(DEPT).map(([id, l]) => {
+      const n = all.filter((r) => r.department === id).length;
+      return `<option value="${id}"${state.dept === id ? " selected" : ""}>${esc(l)} (${n})</option>`;
+    }).join("");
+    dsel.value = state.dept;
+    dsel.closest(".dept-filter")?.classList.toggle("is-on", state.dept !== "all");
+  }
 }
 const SIDE_ICON = {
   all: '<path d="M3 11h4l1.5 2.5h3L13 11h4"/><path d="M3 11l2-6h10l2 6v5H3z"/>',
@@ -201,10 +218,11 @@ function messageRowHTML(r) {
     ${unread ? '<span class="row__dot" title="Not opened yet"></span><span class="sr-only">Unread. </span>' : ""}
     <p class="row__company">${highlight(r.full_name, q)}${r.company ? ` <span class="row__co">· ${highlight(r.company, q)}</span>` : ""}</p>
     <span class="row__time" title="${esc(fullDate(r.created_at))}">${esc(ago(r.created_at))}</span>
-    <p class="row__sub"><b>${esc(TOPIC[r.topic])}</b> · ${highlight(excerpt, q)}</p>
+    <p class="row__sub">${highlight(excerpt, q)}</p>
     <span></span>
     <span class="row__foot">
       <span class="status" data-s="${r.status}">${LABEL[r.status]}</span>
+      ${deptTag(r.department)}
       ${r.mirror_status === "failed" ? '<span class="due due--late">Copy failed</span>' : ""}
       <span class="mono">${highlight(r.reference, q)}</span>
       ${r.assignee_name ? `<span class="row__owner" title="Owner: ${esc(r.assignee_name)}"><span class="avatar avatar--sm">${esc(initials(r.assignee_name))}</span></span>` : ""}
@@ -265,6 +283,7 @@ const ICON = {
   status: '<path d="M4 10.5 8 14l8-8"/>',
   assigned: '<circle cx="10" cy="7" r="3"/><path d="M4 17c1-3 3.5-4.5 6-4.5s5 1.5 6 4.5"/>',
   note: '<path d="M4 4h12v9H9l-4 3v-3H4z"/>',
+  routed: '<path d="M3 10h11"/><path d="m10 6 4 4-4 4"/><path d="M17 4v12"/>',
   mirrored: '<ellipse cx="10" cy="5" rx="6" ry="2.2"/><path d="M4 5v10c0 1.2 2.7 2.2 6 2.2s6-1 6-2.2V5M4 10c0 1.2 2.7 2.2 6 2.2s6-1 6-2.2"/>',
   mirror_failed: '<ellipse cx="10" cy="5" rx="6" ry="2.2"/><path d="M4 5v10c0 1.2 2.7 2.2 6 2.2M16 5v4M13 13l4 4m0-4-4 4"/>',
 };
@@ -273,7 +292,7 @@ function eventHTML(e) {
   const m = e.meta || {};
   let text;
   switch (e.kind) {
-    case "received": if (MSG) { text = "Message received from the website"; break; }
+    case "received": if (MSG) { text = `Message received from the website${m.department ? ` for <b>${esc(DEPT[m.department] || m.department)}</b>` : ""}`; break; }
       text = `Request received from the website${m.files != null ? ` with ${m.files} ${m.files === 1 ? "file" : "files"}` : ""}`; break;
     case "emailed": text = `Email sent to the ${esc(m.to || "team")}`; break;
     case "mirrored": text = `Copied to the current site database${m.http ? ` (HTTP ${esc(m.http)})` : ""}`; break;
@@ -282,6 +301,7 @@ function eventHTML(e) {
     case "assigned":
       text = !m.to ? `${who} removed the owner` : m.to === e.author ? `${who} took ownership` : `${who} assigned it to <b>${esc(m.to)}</b>`; break;
     case "note": text = `${who} added a note`; break;
+    case "routed": text = `${who} moved it from ${esc(DEPT[m.from] || m.from)} to <b>${esc(DEPT[m.to] || m.to)}</b>`; break;
     default: text = esc(e.kind);
   }
   return `<li class="ev${e.pending ? " is-pending" : ""}">
@@ -373,7 +393,7 @@ function renderMessageDetail(pane, r) {
           <span>·</span><span title="${esc(fullDate(r.created_at))}">Received ${esc(ago(r.created_at))}</span>
         </p>
         <h1>${esc(r.full_name)}</h1>
-        <p class="d-sub">${esc(TOPIC[r.topic])}${r.company ? ` · ${esc(r.company)}` : ""}</p>
+        <p class="d-sub">${deptTag(r.department)}${r.company ? ` · ${esc(r.company)}` : ""}</p>
       </div>
       <div class="d-actions">
         <a class="btn btn--primary" href="${esc(mailto)}">Reply</a>
@@ -415,6 +435,13 @@ function renderMessageDetail(pane, r) {
         ${!state.me || r.assignee_name !== state.me ? `<p class="owner-hint"><button class="link-btn" type="button" data-action="take">Assign to Me</button></p>` : '<p class="owner-hint">You own this message.</p>'}
       </div>
       <div class="side-block">
+        <h2>Area</h2>
+        <label class="dept-select"><span class="sr-only">Area of the company</span>
+          <select data-action="department">${Object.entries(DEPT).map(([id, l]) => `<option value="${id}"${id === r.department ? " selected" : ""}>${esc(l)}</option>`).join("")}</select>
+        </label>
+        <p class="owner-hint">Chosen by the sender. Change it to pass the message to another team.</p>
+      </div>
+      <div class="side-block">
         <h2>Contact</h2>
         <dl class="kv">
           <div><dt>Name</dt><dd>${esc(r.full_name)}</dd></div>
@@ -427,7 +454,7 @@ function renderMessageDetail(pane, r) {
         <h2>Traceability</h2>
         ${mirrorHTML(r)}
         <dl class="kv" style="margin-top:12px">
-          <div><dt>Topic</dt><dd>${esc(TOPIC[r.topic])}</dd></div>
+          ${r.topic ? `<div><dt>Topic</dt><dd>${esc(TOPIC[r.topic])}</dd></div>` : ""}
           <div><dt>Submitted</dt><dd>${esc(fullDate(r.created_at))}</dd></div>
           <div><dt>Team email</dt><dd>${r.notify_error ? `<span class="due due--late">${esc(r.notify_error)}</span>` : r.notified_at ? esc(fullDate(r.notified_at)) : '<span class="muted">Not sent</span>'}</dd></div>
           <div><dt>Checks</dt><dd>
@@ -662,6 +689,22 @@ async function setStatus(r, to, { undoable = true } = {}) {
   }
 }
 
+async function setDepartment(r, to, { undoable = true } = {}) {
+  if (r.department === to) return;
+  const who = await me(); if (!who) { renderDetail(); return; }
+  const from = r.department;
+  r.department = to;
+  r.quote_events = [...(r.quote_events || []), { kind: "routed", author: who, meta: { from, to }, created_at: new Date().toISOString(), pending: true }];
+  render();
+  try {
+    await rpc("admin_set_department", { p_id: r.id, p_department: to, p_author: who });
+    toast(`${r.reference} moved to ${DEPT[to]}`, undoable ? () => setDepartment(r, from, { undoable: false }) : null);
+    load({ quiet: true });
+  } catch (e) {
+    r.department = from; r.quote_events = r.quote_events.filter((x) => !x.pending); render(); toast(e.message);
+  }
+}
+
 async function assign(r, name) {
   const v = (name || "").trim().slice(0, 80) || null;
   if ((r.assignee_name || null) === v) return;
@@ -719,9 +762,9 @@ function exportCsv() {
   const rows = visibleRows();
   if (MSG) {
     const cell = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
-    const head = ["Reference", "Received", "Status", "Name", "Email", "Phone", "Company", "Topic", "Message", "Owner", "Copy to current site"];
+    const head = ["Reference", "Received", "Status", "Name", "Email", "Phone", "Company", "Area", "Message", "Owner", "Copy to current site"];
     const lines = [head, ...rows.map((r) => [r.reference, new Date(r.created_at).toLocaleString("en-US"), LABEL[r.status], r.full_name, r.email, r.phone,
-      r.company, TOPIC[r.topic], r.message, r.assignee_name, r.mirror_status])].map((l) => l.map(cell).join(","));
+      r.company, DEPT[r.department], r.message, r.assignee_name, r.mirror_status])].map((l) => l.map(cell).join(","));
     const blob = new Blob(["\ufeff" + lines.join("\r\n")], { type: "text/csv;charset=utf-8" });
     const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(blob), download: `truss-tech-contact-messages-${new Date().toISOString().slice(0, 10)}.csv` });
     a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
@@ -864,6 +907,8 @@ document.addEventListener("click", (ev) => {
 document.addEventListener("change", (ev) => {
   const r = current();
   if (ev.target.matches('select[data-action="status"]') && r) setStatus(r, ev.target.value);
+  if (ev.target.matches('select[data-action="department"]') && r) setDepartment(r, ev.target.value);
+  if (ev.target.id === "dept") { state.dept = ev.target.value; store.set("tt-admin-dept", state.dept); render({ keepDetail: true }); }
   if (ev.target.id === "owner" && r) assign(r, ev.target.value);
 });
 document.addEventListener("submit", (ev) => {

@@ -11,8 +11,8 @@
 <meta name="robots" content="noindex, nofollow">
 <script>document.documentElement.classList.add("js")</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cal+Sans&family=DM+Mono:wght@400;500&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/truss-ds.css?v=1795574549">
-<link rel="stylesheet" href="assets/styles.css?v=1795574549">
+<link rel="stylesheet" href="assets/truss-ds.css?v=1796072641">
+<link rel="stylesheet" href="assets/styles.css?v=1796072641">
 
 </head>
 <body>
@@ -65,16 +65,20 @@
           <div class="vt-field"><label class="vt-field__label" for="c-phone">Phone <span class="opt">(optional)</span></label><input class="vt-field__input" id="c-phone" name="c-phone" type="tel" value="" aria-describedby="c-phone-help" autocomplete="tel" placeholder="(404) 555-0142"><p class="vt-field__help" id="c-phone-help">Only if you'd like a call back.</p></div>
         </div>
       </fieldset>
-      <fieldset class="fieldset"><legend><span class="fstep"><span class="fstep-n" aria-hidden="true">2</span><span class="step-text"><span class="title">Your message</span><span class="step-sub">Tell us what you need.</span></span></span></legend>
+      <fieldset class="fieldset"><legend><span class="fstep"><span class="fstep-n" aria-hidden="true">2</span><span class="step-text"><span class="title">Who is it for?</span><span class="step-sub">Pick the area of Truss Tech you want to reach.</span></span></span></legend>
         <div class="fields">
-          <div class="vt-field full"><label class="vt-field__label" for="c-topic">Topic</label><select class="vt-field__input" id="c-topic" name="topic" required aria-describedby="c-topic-help"><option value="">Choose a topic</option><option value="general">General question</option><option value="order">Existing order or delivery</option><option value="supplier">Supplier or partnership</option><option value="careers">Careers</option><option value="other">Other</option></select><p class="vt-field__help" id="c-topic-help">So it reaches the right person.</p></div>
+          <fieldset class="vt-field full" id="c-area" aria-describedby="c-area-help"><legend class="sr-only">Area of the company</legend><div class="area-grid"><input type="radio" id="area-sales" name="department" value="sales"><label for="area-sales"><span class="area__name">Sales and estimating</span><span class="area__desc">Quotes, pricing and new projects.</span></label><input type="radio" id="area-engineering" name="department" value="engineering"><label for="area-engineering"><span class="area__name">Engineering and design</span><span class="area__desc">Truss layouts, drawings, revisions and sealed drawings.</span></label><input type="radio" id="area-production" name="department" value="production"><label for="area-production"><span class="area__name">Production</span><span class="area__desc">Plant schedule and the status of an order being built.</span></label><input type="radio" id="area-delivery" name="department" value="delivery"><label for="area-delivery"><span class="area__name">Delivery and dispatch</span><span class="area__desc">Delivery dates, loads and job-site access.</span></label><input type="radio" id="area-accounting" name="department" value="accounting"><label for="area-accounting"><span class="area__name">Accounting and billing</span><span class="area__desc">Invoices, payments and credit applications.</span></label><input type="radio" id="area-purchasing" name="department" value="purchasing"><label for="area-purchasing"><span class="area__name">Purchasing and suppliers</span><span class="area__desc">Lumber, plates, materials and supplier offers.</span></label><input type="radio" id="area-hr" name="department" value="hr"><label for="area-hr"><span class="area__name">Human resources</span><span class="area__desc">Jobs, applications and employment verification.</span></label><input type="radio" id="area-management" name="department" value="management"><label for="area-management"><span class="area__name">Management</span><span class="area__desc">Partnerships, feedback or a concern for the leadership team.</span></label><input type="radio" id="area-not_sure" name="department" value="not_sure"><label for="area-not_sure"><span class="area__name">Not sure</span><span class="area__desc">The front office reads it and passes it on.</span></label></div><p class="vt-field__help" id="c-area-help">Choose one. It goes straight to that team.</p></fieldset>
+        </div>
+      </fieldset>
+      <fieldset class="fieldset"><legend><span class="fstep"><span class="fstep-n" aria-hidden="true">3</span><span class="step-text"><span class="title">Your message</span><span class="step-sub">Tell us what you need.</span></span></span></legend>
+        <div class="fields">
           <div class="vt-field full"><label class="vt-field__label" for="c-message">Message</label><textarea class="vt-field__input" id="c-message" name="c-message" aria-describedby="c-message-help" placeholder="How can we help?"></textarea><p class="vt-field__help" id="c-message-help">Include an order or job name if you have one.</p></div>
         </div>
       </fieldset>
       <div class="hp" aria-hidden="true"><label for="c-website">Website</label><input id="c-website" name="website" type="text" tabindex="-1" autocomplete="off"></div>
       <div class="fieldset">
         <div class="check" id="c-consent-field"><input type="checkbox" id="c-consent" name="consent"><label class="small" for="c-consent">I agree that Truss Tech may use my information to answer this message, as described in the <a href="privacy.html">Privacy Policy</a>.</label></div>
-        <div class="submit-row"><button class="vt-btn vt-btn--primary" type="submit">Send message</button><p class="small muted">Your message goes to the Truss Tech office.</p></div>
+        <div class="submit-row"><button class="vt-btn vt-btn--primary" type="submit">Send message</button><p class="small muted" data-area-note>Your message goes to the area you choose.</p></div>
       </div>
     </form>
     <div class="form-main contact-sent" data-contact-sent tabindex="-1" hidden>
@@ -88,8 +92,8 @@
     <div class="form-aside">
       <section aria-labelledby="cnext-title"><h2 class="label muted" style="margin-bottom:8px">After you send</h2><h2 class="title" id="cnext-title" style="margin:0 0 16px">What happens next</h2>
         <ol class="next-steps"><li><span class="n">01</span><strong>We receive your message</strong><span>An email confirms it with your reference.</span></li>
-        <li><span class="n">02</span><strong>It goes to the right person</strong><span>We route it by the topic you choose.</span></li>
-        <li><span class="n">03</span><strong>We reply</strong><span>From the Truss Tech office, to your email.</span></li></ol></section>
+        <li><span class="n">02</span><strong>It goes to that area</strong><span>Tagged with the area you choose, so the right team answers.</span></li>
+        <li><span class="n">03</span><strong>We reply</strong><span>Someone from that team writes back to your email.</span></li></ol></section>
       <section aria-labelledby="ctalk-title"><h2 class="label muted" id="ctalk-title" style="margin-bottom:12px">Prefer to talk?</h2>
         <ul class="contact-list small"><li><a href="tel:+17702711347"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true" focusable="false"><path d="M5 3h4l2 5-3 2a12 12 0 006 6l2-3 5 2v4a2 2 0 01-2 2A18 18 0 013 5a2 2 0 012-2z"/></svg>(770) 271-1347</a></li><li><a href="mailto:info@trusstech.com"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true" focusable="false"><path d="M3 5h18v14H3z"/><path d="M3 6l9 7 9-7"/></svg>info@trusstech.com</a></li></ul></section>
     </div>
@@ -117,7 +121,7 @@
 </div></footer>
 <div class="mobile-cta" role="region" aria-label="Quick actions"><a class="vt-btn vt-btn--ink" href="submit-plans.html">Submit plans</a><a class="vt-btn vt-btn--secondary icon-only" href="tel:+17702711347" aria-label="Call (770) 271-1347"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true" focusable="false"><path d="M5 3h4l2 5-3 2a12 12 0 006 6l2-3 5 2v4a2 2 0 01-2 2A18 18 0 013 5a2 2 0 012-2z"/></svg></a></div>
 
-<script src="assets/site.js?v=1795574549" defer></script>
-<script type="module" src="assets/contact.js?v=1795574549"></script>
+<script src="assets/site.js?v=1796072641" defer></script>
+<script type="module" src="assets/contact.js?v=1796072641"></script>
 </body>
 </html>

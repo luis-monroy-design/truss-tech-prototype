@@ -172,6 +172,221 @@ export function quoteTexture() {
   return tex(c);
 }
 
+// Lawn: mid green with short blade strokes and soft patches (kept low-contrast so it reads at a distance).
+export function grassTextures(seed = 13) {
+  const r = rng(seed), w = 512, h = 512, c = canvas(w, h), ctx = c.getContext("2d");
+  ctx.fillStyle = "#6b8243"; ctx.fillRect(0, 0, w, h);
+  for (let i = 0; i < 70; i++) {
+    const x = r() * w, y = r() * h, s = 30 + r() * 110, gr = ctx.createRadialGradient(x, y, 0, x, y, s);
+    gr.addColorStop(0, r() < 0.5 ? "rgba(84,110,52,.35)" : "rgba(128,146,78,.3)"); gr.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = gr; ctx.fillRect(x - s, y - s, s * 2, s * 2);
+  }
+  for (let i = 0; i < 14000; i++) {
+    const x = r() * w, y = r() * h, v = r();
+    ctx.strokeStyle = v < 0.4 ? "rgba(70,92,40,.55)" : v < 0.8 ? "rgba(120,142,72,.5)" : "rgba(150,164,96,.45)";
+    ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + (r() - 0.5) * 3, y - 3 - r() * 4); ctx.stroke();
+  }
+  noise(ctx, w, h, 14, r);
+  return { map: tex(c), bump: toBump(c) };
+}
+
+// Graded lot soil (Piedmont brown, not red), with a few tire marks.
+export function soilTextures(seed = 17) {
+  const r = rng(seed), w = 512, h = 512, c = canvas(w, h), ctx = c.getContext("2d");
+  ctx.fillStyle = "#8a7558"; ctx.fillRect(0, 0, w, h);
+  for (let i = 0; i < 80; i++) {
+    const x = r() * w, y = r() * h, s = 30 + r() * 90, gr = ctx.createRadialGradient(x, y, 0, x, y, s);
+    gr.addColorStop(0, `rgba(${110 + r() * 40},${92 + r() * 30},${68 + r() * 20},.35)`); gr.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = gr; ctx.fillRect(x - s, y - s, s * 2, s * 2);
+  }
+  for (let i = 0; i < 6000; i++) { const v = 90 + r() * 110; ctx.fillStyle = `rgba(${v},${v * 0.88},${v * 0.72},.3)`; ctx.fillRect(r() * w, r() * h, 1 + r() * 2, 1 + r() * 2); }
+  noise(ctx, w, h, 22, r);
+  return { map: tex(c), bump: toBump(c) };
+}
+
+export function asphaltTextures(seed = 23) {
+  const r = rng(seed), w = 512, h = 512, c = canvas(w, h), ctx = c.getContext("2d");
+  ctx.fillStyle = "#4a4b4c"; ctx.fillRect(0, 0, w, h);
+  for (let i = 0; i < 12000; i++) { const v = 40 + r() * 70; ctx.fillStyle = `rgba(${v},${v},${v + 2},.4)`; ctx.fillRect(r() * w, r() * h, 1 + r() * 2, 1 + r() * 2); }
+  ctx.strokeStyle = "rgba(30,30,30,.35)"; ctx.lineWidth = 1.4;
+  for (let k = 0; k < 6; k++) { let x = r() * w, y = r() * h; ctx.beginPath(); ctx.moveTo(x, y); for (let s = 0; s < 8; s++) { x += (r() - 0.5) * 40; y += (r() - 0.5) * 40; ctx.lineTo(x, y); } ctx.stroke(); }
+  noise(ctx, w, h, 16, r);
+  return { map: tex(c), bump: toBump(c) };
+}
+
+// Horizontal lap siding: 12 boards per tile with a shadow line under each lap. Neutral light grey: tinted per house.
+function sidingTexture(seed = 29) {
+  const r = rng(seed), w = 256, h = 256, c = canvas(w, h), ctx = c.getContext("2d");
+  ctx.fillStyle = "#f2f2f0"; ctx.fillRect(0, 0, w, h);
+  const n = 12, bh = h / n;
+  for (let i = 0; i < n; i++) {
+    const y = i * bh, g = ctx.createLinearGradient(0, y, 0, y + bh);
+    g.addColorStop(0, "rgba(255,255,255,.5)"); g.addColorStop(0.85, "rgba(0,0,0,0)"); g.addColorStop(1, "rgba(0,0,0,.28)");
+    ctx.fillStyle = g; ctx.fillRect(0, y, w, bh);
+  }
+  noise(ctx, w, h, 6, r);
+  return tex(c);
+}
+// Architectural shingles: staggered tabs in a dark blend.
+function shingleTexture(seed = 31) {
+  const r = rng(seed), w = 256, h = 256, c = canvas(w, h), ctx = c.getContext("2d");
+  ctx.fillStyle = "#d8d8d8"; ctx.fillRect(0, 0, w, h);
+  const rows = 10, rh = h / rows;
+  for (let i = 0; i < rows; i++) {
+    let x = -r() * 30;
+    while (x < w) { const tw = 18 + r() * 24, v = 150 + r() * 90; ctx.fillStyle = `rgb(${v},${v},${v})`; ctx.fillRect(x, i * rh, tw - 1.5, rh - 2); x += tw; }
+    ctx.fillStyle = "rgba(0,0,0,.35)"; ctx.fillRect(0, i * rh + rh - 2, w, 2);
+  }
+  noise(ctx, w, h, 20, r);
+  return tex(c);
+}
+
+// Daytime sky dome: blue zenith, pale hazy horizon, small sun glow. Shared by the hero and the stills.
+export function daySky(sunDir, radius = 300) {
+  const sky = new THREE.Mesh(new THREE.SphereGeometry(radius, 48, 24), new THREE.ShaderMaterial({
+    side: THREE.BackSide, depthWrite: false, fog: false, uniforms: { sunDir: { value: sunDir.clone().normalize() } },
+    vertexShader: "varying vec3 vDir; void main(){ vDir = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }",
+    fragmentShader: `varying vec3 vDir; uniform vec3 sunDir;
+      void main(){ float h = clamp(vDir.y, -0.2, 1.0);
+        vec3 zenith = vec3(0.27,0.47,0.72), mid = vec3(0.56,0.70,0.84), horizon = vec3(0.84,0.87,0.88), below = vec3(0.70,0.74,0.70);
+        vec3 c = mix(horizon, mid, smoothstep(0.0, 0.2, h)); c = mix(c, zenith, smoothstep(0.2, 0.75, h)); c = mix(below, c, smoothstep(-0.04, 0.02, h));
+        float s = max(dot(normalize(vDir), sunDir), 0.0);
+        c += vec3(1.0,0.95,0.82) * pow(s, 220.0) * 0.9 + vec3(1.0,0.92,0.75) * pow(s, 10.0) * 0.12;
+        gl_FragColor = vec4(c, 1.0); }`,
+  }));
+  sky.renderOrder = -1;
+  return sky;
+}
+
+// ---------------------------------------------------------------- neighborhood
+// Finished homes, lawns, street, sidewalks, driveways and trees around a lot under construction.
+// Everything is merged by material (vertex colors tint siding, trim and foliage) so it costs a handful of draw calls.
+// clear = [x0, x1, z0, z1]: the lot kept free for the build; the street runs along X in front of it (+Z).
+function prep(geo, color, m) {
+  let g = geo.index ? geo.toNonIndexed() : geo.clone();
+  for (const k of Object.keys(g.attributes)) if (!["position", "normal", "uv"].includes(k)) g.deleteAttribute(k);
+  if (m) g.applyMatrix4(m);
+  const col = new THREE.Color(color), n = g.attributes.position.count, a = new Float32Array(n * 3);
+  for (let i = 0; i < n; i++) { a[i * 3] = col.r; a[i * 3 + 1] = col.g; a[i * 3 + 2] = col.b; }
+  g.setAttribute("color", new THREE.BufferAttribute(a, 3)); g.clearGroups();
+  return g;
+}
+const mat4 = (x, y, z, ry = 0, rx = 0, rz = 0, s = [1, 1, 1]) => new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz, "YXZ")), new THREE.Vector3(...s));
+
+const SIDING = [0xf1eee6, 0xc9d3d8, 0xe4dcc8, 0x9fb0b8, 0xd8d2c4, 0xb9c2b0, 0xece9e2, 0x8f9a9e];
+const ROOFS = [0x4a4a4a, 0x5a524a, 0x3e4246, 0x6a6157, 0x4f4f52];
+const DOORS = [0x23384f, 0x6b2b25, 0x2f3d33, 0x1f1f1f, 0x7b5a32];
+
+function houseGeo(B, r, { x, z, ry = 0, edge = 0 }) {
+  const stories = r() < 0.55 ? 2 : 1, w = 8.5 + r() * 2.5, d = 8.5 + r() * 2.5, h = stories * 2.85 + 0.5, pitch = 0.42 + r() * 0.16, oh = 0.45;
+  const siding = SIDING[Math.floor(r() * SIDING.length)], roofC = ROOFS[Math.floor(r() * ROOFS.length)], door = DOORS[Math.floor(r() * DOORS.length)];
+  const base = mat4(x, 0, z, ry), at = (lx, ly, lz, ry2 = 0, rx = 0, rz = 0) => base.clone().multiply(mat4(lx, ly, lz, ry2, rx, rz));
+  const garage = r() < 0.8, gw = garage ? 6 : 0, gx = w / 2 + gw / 2 - 0.01, side = r() < 0.5 ? 1 : -1;
+  // main body + gable (ridge along X, gables on the sides)
+  const body = new THREE.BoxGeometry(w, h, d); boxUV(body, 2.6); B.siding.push(prep(body, siding, at(0, h / 2, 0)));
+  const rise = (d / 2) * pitch, gs = new THREE.Shape([new THREE.Vector2(-d / 2, 0), new THREE.Vector2(d / 2, 0), new THREE.Vector2(0, rise)]);
+  const gable = new THREE.ExtrudeGeometry(gs, { depth: w, bevelEnabled: false }); gable.rotateY(Math.PI / 2); gable.translate(-w / 2, 0, 0);
+  const uv = gable.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) / 2.6, uv.getY(i) / 2.6);
+  B.siding.push(prep(gable, siding, at(0, h, 0)));
+  const slopeL = Math.hypot(d / 2 + oh, rise + oh * pitch), ang = Math.atan(pitch);
+  for (const s of [-1, 1]) {
+    const p = new THREE.BoxGeometry(w + oh * 2, 0.12, slopeL); boxUV(p, 2.2);
+    B.roof.push(prep(p, roofC, at(0, h + rise / 2 - oh * pitch / 2 + 0.06, s * (d / 4 + oh / 2), 0, s * ang)));
+  }
+  // fascia and corner trim
+  for (const s of [-1, 1]) B.trim.push(prep(new THREE.BoxGeometry(w + oh * 2, 0.2, 0.05), 0xf4f2ec, at(0, h - oh * pitch - 0.05, s * (d / 2 + oh))));
+  for (const sx of [-1, 1]) B.trim.push(prep(new THREE.BoxGeometry(0.12, h, 0.12), 0xf4f2ec, at(sx * w / 2, h / 2, d / 2)));
+  // windows on the front (+Z) and the street-facing sides
+  const win = (lx, ly, lz, ry2) => {
+    B.trim.push(prep(new THREE.BoxGeometry(1.2, 1.55, 0.06), 0xf6f4ef, at(lx, ly, lz, ry2)));
+    B.glass.push(prep(new THREE.BoxGeometry(0.95, 1.3, 0.08), 0x2a3440, at(lx, ly, lz, ry2)));
+    B.trim.push(prep(new THREE.BoxGeometry(0.06, 1.3, 0.1), 0xf6f4ef, at(lx, ly, lz, ry2)));
+  };
+  for (let s = 0; s < stories; s++) {
+    const y = 0.5 + s * 2.85 + 1.5, n = Math.max(2, Math.round(w / 3.4));
+    for (let i = 0; i < n; i++) { const lx = -w / 2 + (w * (i + 0.5)) / n; if (s === 0 && Math.abs(lx) < 0.9) continue; win(lx, y, d / 2 + 0.02, 0); }
+    for (const sx of [-1, 1]) for (const lz of [-d / 4, d / 4]) win(sx * (w / 2 + 0.02), y, lz, Math.PI / 2);
+  }
+  // front door, stoop and walk
+  B.trim.push(prep(new THREE.BoxGeometry(1.25, 2.35, 0.06), 0xf6f4ef, at(0, 0.5 + 1.15, d / 2 + 0.02)));
+  B.glass.push(prep(new THREE.BoxGeometry(0.95, 2.1, 0.08), door, at(0, 0.5 + 1.05, d / 2 + 0.02)));
+  B.paving.push(prep(new THREE.BoxGeometry(2.2, 0.5, 1.4), 0xbab6ae, at(0, 0.25, d / 2 + 0.7)));
+  // attached garage with its own low gable and a paneled door
+  if (garage) {
+    const gh = 3.1, gd = d - 1.2, gxx = side * gx;
+    const gb = new THREE.BoxGeometry(gw, gh, gd); boxUV(gb, 2.6); B.siding.push(prep(gb, siding, at(gxx, gh / 2, 0.6)));
+    const grise = (gd / 2) * pitch;
+    const gg = new THREE.ExtrudeGeometry(new THREE.Shape([new THREE.Vector2(-gw / 2, 0), new THREE.Vector2(gw / 2, 0), new THREE.Vector2(0, grise * (gw / gd))]), { depth: gd, bevelEnabled: false });
+    gg.translate(0, 0, -gd / 2); B.siding.push(prep(gg, siding, at(gxx, gh, 0.6)));
+    const gsl = Math.hypot(gw / 2 + 0.35, grise * (gw / gd) + 0.2), gang = Math.atan((grise * (gw / gd)) / (gw / 2));
+    for (const s of [-1, 1]) { const p = new THREE.BoxGeometry(gsl, 0.12, gd + 0.7); boxUV(p, 2.2); B.roof.push(prep(p, roofC, at(gxx + s * (gw / 4 + 0.1), gh + grise * (gw / gd) / 2 + 0.02, 0.6, 0, 0, -s * gang))); }
+    B.trim.push(prep(new THREE.BoxGeometry(5.0, 2.3, 0.06), 0xf1efe9, at(gxx, 1.15, 0.6 + gd / 2 + 0.03)));
+    for (let k = 1; k < 4; k++) B.glass.push(prep(new THREE.BoxGeometry(4.9, 0.025, 0.08), 0xbdbab2, at(gxx, k * 0.57, 0.6 + gd / 2 + 0.03)));
+    const dl = edge ? edge - d / 2 : 6; B.paving.push(prep(new THREE.BoxGeometry(5.0, 0.06, dl), 0xbcb8b0, at(gxx, 0.03, d / 2 + dl / 2)));
+  }
+  // foundation shrubs
+  for (let i = 0; i < 5; i++) { const g = new THREE.SphereGeometry(0.45 + r() * 0.25, 10, 7); B.leaf.push(prep(g, r() < 0.5 ? 0x3f5a2e : 0x4d6a36, at(-w / 2 + 1 + i * ((w - 2) / 4), 0.35, d / 2 + 0.6, 0, 0, 0))); }
+}
+
+function treeGeo(B, r, x, z, kind = r() < 0.65 ? "oak" : "pine", scale = 1) {
+  const s = scale * (0.8 + r() * 0.5);
+  if (kind === "oak") {
+    const th = 2.6 * s; B.bark.push(prep(new THREE.CylinderGeometry(0.16 * s, 0.24 * s, th, 7), 0x5b4a3a, mat4(x, th / 2, z)));
+    const tone = [0x4f6b32, 0x5d7a3a, 0x46602e, 0x6b8442][Math.floor(r() * 4)];
+    for (let k = 0; k < 6; k++) {
+      const g = new THREE.SphereGeometry((1.3 + r() * 0.9) * s, 14, 10), p = g.attributes.position, ph = r() * 9;
+      for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), f = 0.9 + 0.1 * Math.sin(x * 3 + ph) * Math.sin(y * 3.4 + z * 2.7 + ph); p.setXYZ(i, x * f, y * f * 0.85, z * f); }
+      g.computeVertexNormals();
+      const c = new THREE.Color(tone).offsetHSL(0, 0, (r() - 0.5) * 0.06);
+      B.leaf.push(prep(g, c, mat4(x + (r() - 0.5) * 2 * s, th + (1.0 + r() * 1.6) * s, z + (r() - 0.5) * 2 * s, r() * 6)));
+    }
+  } else {
+    const th = 1.4 * s; B.bark.push(prep(new THREE.CylinderGeometry(0.12 * s, 0.18 * s, th + 6 * s, 6), 0x4e3d30, mat4(x, (th + 6 * s) / 2, z)));
+    for (let k = 0; k < 4; k++) {
+      const rad = (1.9 - k * 0.4) * s, hh = 2.6 * s;
+      B.leaf.push(prep(new THREE.ConeGeometry(rad, hh, 12), k % 2 ? 0x2f4a2a : 0x355230, mat4(x, th + 1.2 * s + k * 1.4 * s, z, r() * 6)));
+    }
+  }
+}
+
+export function neighborhood(M, { clear = [-6, 6, -8, 8], seed = 5, rows = 2, span = 72, lotTrees = true } = {}) {
+  const r = rng(seed), root = new THREE.Group();
+  const B = { siding: [], roof: [], trim: [], glass: [], paving: [], leaf: [], bark: [] };
+  const [cx0, cx1, cz0, cz1] = clear;
+  const streetZ = cz1 + 7.5, sw = 7.4; // street centerline and width
+  // street, curbs, sidewalks
+  const asph = new THREE.Mesh(new THREE.PlaneGeometry(span * 4, sw), M.asphalt); asph.rotation.x = -Math.PI / 2; asph.position.set(0, 0.02, streetZ); root.add(asph);
+  for (const s of [-1, 1]) {
+    B.paving.push(prep(new THREE.BoxGeometry(span * 4, 0.16, 0.3), 0xc9c5bc, mat4(0, 0.08, streetZ + s * (sw / 2 + 0.15))));
+    B.paving.push(prep(new THREE.BoxGeometry(span * 4, 0.1, 1.5), 0xc4c0b7, mat4(0, 0.05, streetZ + s * (sw / 2 + 2.3))));
+  }
+  // lot under construction: graded soil + gravel drive to the street
+  const lot = new THREE.Mesh(new THREE.PlaneGeometry(cx1 - cx0 + 6, cz1 - cz0 + 6), M.soil); lot.rotation.x = -Math.PI / 2;
+  lot.position.set((cx0 + cx1) / 2, 0.012, (cz0 + cz1) / 2); root.add(lot);
+  B.paving.push(prep(new THREE.BoxGeometry(4.2, 0.04, streetZ - sw / 2 - cz1 + 0.5), 0x9c968b, mat4(cx1 - 3, 0.02, (cz1 + streetZ - sw / 2) / 2)));
+  // homes: a row facing the street on this side, a back row behind it, and one across the street (kept to the far side)
+  const lotsX = []; for (let x = -span; x <= span; x += 24) lotsX.push(x);
+  const free = (x, z, half = 11.5) => x + half < cx0 - 1 || x - half > cx1 + 1 || z + half < cz0 - 1 || z - half > cz1 + 1;
+  for (const x of lotsX) {
+    const jx = x + (r() - 0.5) * 2;
+    const fz = streetZ - 16 - r() * 1.5;
+    if (free(jx, fz)) houseGeo(B, r, { x: jx, z: fz, edge: streetZ - sw / 2 - fz });
+    if (rows > 1 && free(jx + 12, streetZ - 40)) houseGeo(B, r, { x: jx + 12, z: streetZ - 40 - r() * 2 });
+    if (rows > 2) { const az = streetZ + 16 + r(); houseGeo(B, r, { x: jx + 12, z: az, ry: Math.PI, edge: az - streetZ - sw / 2 }); }
+  }
+  // trees: street trees in front yards, backyard trees between rows, a few around the lot
+  for (const x of lotsX) {
+    if (free(x + 12, streetZ - 8.5, 7)) treeGeo(B, r, x + 12 + (r() - 0.5), streetZ - 8.5 - r(), "oak");
+    for (let k = 0; k < 2; k++) { const tx = x + r() * 24, tz = streetZ - 26 - r() * 6; if (free(tx, tz, 3)) treeGeo(B, r, tx, tz, undefined, 1.15); }
+    if (rows > 2) treeGeo(B, r, x + 3 + r() * 4, streetZ + 8.5 + r(), "oak");
+  }
+  if (lotTrees) { treeGeo(B, r, cx0 - 4, cz0 - 3, "oak", 1.2); treeGeo(B, r, cx1 + 5, cz0 - 5, "pine", 1.1); }
+  const add = (list, mat) => { if (!list.length) return; const m = new THREE.Mesh(mergeGeometries(list), mat); m.castShadow = m.receiveShadow = true; root.add(m); };
+  add(B.siding, M.siding); add(B.roof, M.shingle); add(B.trim, M.trim); add(B.glass, M.trim); add(B.paving, M.paving); add(B.leaf, M.leaf); add(B.bark, M.bark);
+  asph.receiveShadow = lot.receiveShadow = true;
+  return { root, streetZ };
+}
+
 export function skyTexture() {
   const c = canvas(16, 512), ctx = c.getContext("2d"), g = ctx.createLinearGradient(0, 0, 0, 512);
   g.addColorStop(0, "#0e0d0a"); g.addColorStop(0.45, "#1d1912"); g.addColorStop(0.72, "#4a301b"); g.addColorStop(0.86, "#9a5a2a"); g.addColorStop(1, "#2a1d13");
@@ -200,7 +415,38 @@ export function materials() {
     clay: new THREE.MeshStandardMaterial({ map: clay.map, bumpMap: clay.bump, bumpScale: 1.2, roughness: 1 }),
     steelDark: new THREE.MeshStandardMaterial({ color: 0x2b2a27, roughness: 0.55, metalness: 0.6 }),
     cable: new THREE.LineBasicMaterial({ color: 0x1a1916, transparent: true, opacity: 0.85 }),
+    // Work by others (foundation crew, framer): plain light grey, so only the trusses read as wood.
+    massing: new THREE.MeshStandardMaterial({ color: 0xdcd9d2, roughness: 0.95 }),
+    ghost: new THREE.MeshStandardMaterial({ color: 0xe9e7e2, roughness: 0.95, transparent: true, opacity: 0.5, depthWrite: false }),
+    ghostEdge: new THREE.LineBasicMaterial({ color: 0x6f6d68, transparent: true, opacity: 0.55 }),
   };
+}
+
+// Neighborhood materials, created only by scenes that draw the surroundings.
+export function siteMaterials(M) {
+  const grass = grassTextures(), soil = soilTextures(), asphalt = asphaltTextures();
+  grass.map.repeat.set(90, 90); grass.bump.repeat.set(90, 90);
+  soil.map.repeat.set(4, 4); soil.bump.repeat.set(4, 4);
+  asphalt.map.repeat.set(120, 2); asphalt.bump.repeat.set(120, 2);
+  Object.assign(M, {
+    grass: new THREE.MeshStandardMaterial({ map: grass.map, bumpMap: grass.bump, bumpScale: 0.5, roughness: 1 }),
+    soil: new THREE.MeshStandardMaterial({ map: soil.map, bumpMap: soil.bump, bumpScale: 0.8, roughness: 1 }),
+    asphalt: new THREE.MeshStandardMaterial({ map: asphalt.map, bumpMap: asphalt.bump, bumpScale: 0.4, roughness: 0.95 }),
+    siding: new THREE.MeshStandardMaterial({ map: sidingTexture(), vertexColors: true, roughness: 0.85 }),
+    shingle: new THREE.MeshStandardMaterial({ map: shingleTexture(), vertexColors: true, roughness: 0.95 }),
+    trim: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6 }),
+    paving: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95 }),
+    leaf: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.92 }),
+    bark: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1 }),
+  });
+  return M;
+}
+
+// A box of work-by-others: translucent grey with its outline, so it reads as context, not as product.
+export function ghostBox(M, w, h, d) {
+  const g = new THREE.Group(), geo = new THREE.BoxGeometry(w, h, d);
+  g.add(new THREE.Mesh(geo, M.ghost), new THREE.LineSegments(new THREE.EdgesGeometry(geo), M.ghostEdge));
+  return g;
 }
 
 // ---------------------------------------------------------------- geometry

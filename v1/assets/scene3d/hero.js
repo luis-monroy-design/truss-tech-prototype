@@ -1,23 +1,26 @@
-// Truss Tech · hero: a jobsite at golden hour. Floor trusses land on the foundation, the subfloor goes down,
-// the walls are tilted up and the roof trusses are craned in one by one. Pointer and scroll move the camera.
+// Truss Tech · hero: a home going up on a residential street. Only the trusses are Truss Tech product, so only
+// they are drawn in wood: floor trusses land on the foundation, the framing crew's subfloor and walls appear as
+// grey context, then the roof trusses are craned onto the walls from the gable end. Pointer and scroll move the camera.
 import {
-  THREE, rng, lerp, clamp01, ease, materials, roofTruss, floorTruss, wallFrame, softDot, shadowAll, metalReflections,
-} from "./kit.js?v=1795574549";
+  THREE, rng, lerp, clamp01, ease, materials, siteMaterials, neighborhood, daySky, roofTruss, floorTruss, softDot, shadowAll, metalReflections, boxUV,
+} from "./kit.js?v=1796072641";
 
-// Pine silhouettes on a transparent strip, tiled around the horizon ring.
+// Distant tree line on a transparent strip, tiled around the horizon ring.
 function treeline(seed) {
+  // rounded hardwood canopies with a few pines poking through, as seen from across a subdivision
   const r = rng(seed), w = 2048, h = 256, c = document.createElement("canvas"); c.width = w; c.height = h;
   const ctx = c.getContext("2d"); ctx.fillStyle = "#fff";
-  ctx.fillRect(0, h * 0.82, w, h * 0.18);
-  for (let x = -20; x < w + 20; x += 6 + r() * 14) {
-    const top = h * (0.12 + r() * 0.45), base = h * 0.86, half = 10 + r() * 16;
-    ctx.beginPath(); ctx.moveTo(x, top);
-    for (let y = top; y < base; y += 8 + r() * 6) { const k = (y - top) / (base - top), sp = half * (0.25 + k * 0.85) * (0.75 + r() * 0.5); ctx.lineTo(x + sp, y + 4); ctx.lineTo(x + sp * 0.35, y + 7); }
-    ctx.lineTo(x + 2, base); ctx.lineTo(x - 2, base);
-    for (let y = base; y > top; y -= 8 + r() * 6) { const k = (y - top) / (base - top), sp = half * (0.25 + k * 0.85) * (0.75 + r() * 0.5); ctx.lineTo(x - sp * 0.35, y - 3); ctx.lineTo(x - sp, y - 7); }
-    ctx.closePath(); ctx.fill();
+  ctx.fillRect(0, h * 0.8, w, h * 0.2);
+  for (let x = -30; x < w + 30; x += 10 + r() * 18) {
+    const rad = 14 + r() * 26, top = h * (0.38 + r() * 0.3);
+    for (let k = 0; k < 4; k++) { ctx.beginPath(); ctx.arc(x + (r() - 0.5) * rad, top + k * rad * 0.5 + r() * 6, rad * (0.7 + r() * 0.4), 0, Math.PI * 2); ctx.fill(); }
+    ctx.fillRect(x - rad * 0.8, top + rad, rad * 1.6, h);
   }
-  const t = new THREE.CanvasTexture(c); t.wrapS = THREE.RepeatWrapping; t.repeat.set(5, 1); t.colorSpace = THREE.SRGBColorSpace; return t;
+  for (let i = 0; i < 26; i++) {
+    const x = r() * w, top = h * (0.18 + r() * 0.2), half = 8 + r() * 8;
+    ctx.beginPath(); ctx.moveTo(x, top); ctx.lineTo(x + half, h * 0.7); ctx.lineTo(x - half, h * 0.7); ctx.closePath(); ctx.fill();
+  }
+  const t = new THREE.CanvasTexture(c); t.wrapS = THREE.RepeatWrapping; t.repeat.set(6, 1); t.colorSpace = THREE.SRGBColorSpace; return t;
 }
 
 export function start(hero) {
@@ -31,70 +34,51 @@ export function start(hero) {
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, small ? 1.5 : 2));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.05;
+  renderer.toneMappingExposure = 1.0;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   host.append(renderer.domElement);
 
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x15140f);
-  scene.fog = new THREE.Fog(0x7a4426, 45, 175);
-  const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 200);
+  scene.background = new THREE.Color(0xb9c9d6);
+  scene.fog = new THREE.Fog(0xc9d3d9, 80, 420);
+  const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 800);
 
-  const sun = new THREE.DirectionalLight(0xffd29a, 3.4);
-  sun.position.set(-9, 10, 13);
+  // clear afternoon: sun high behind-left, cool sky fill, green bounce from the lawns
+  const sun = new THREE.DirectionalLight(0xfff1dc, 3.1);
+  sun.position.set(-16, 22, 18);
   sun.castShadow = true;
   sun.shadow.mapSize.set(small ? 1024 : 2048, small ? 1024 : 2048);
-  Object.assign(sun.shadow.camera, { left: -15, right: 15, top: 15, bottom: -15, near: 1, far: 60 });
-  sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.02; sun.shadow.radius = 4;
-  scene.add(sun, new THREE.HemisphereLight(0xcdb08a, 0x4a2414, 0.75));
-  const rim = new THREE.DirectionalLight(0x9db2cc, 0.45); rim.position.set(12, 6, -10); scene.add(rim);
+  Object.assign(sun.shadow.camera, { left: -30, right: 30, top: 30, bottom: -30, near: 1, far: 90 });
+  sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.03; sun.shadow.radius = 3;
+  scene.add(sun, new THREE.HemisphereLight(0xc4d8ee, 0x6a7350, 1.05));
+  const rim = new THREE.DirectionalLight(0xdfe8f2, 0.35); rim.position.set(14, 8, -12); scene.add(rim);
 
-  const M = materials();
+  const M = siteMaterials(materials());
   metalReflections(renderer, M, 0.55);
+  const sky = daySky(new THREE.Vector3(-0.55, 0.6, 0.6), 300); scene.add(sky);
 
-  // sky dome: dark zenith, amber horizon glow, soft sun halo (sun sits low, behind-left of the building)
-  const sunDir = new THREE.Vector3(-0.75, 0.12, -0.65).normalize();
-  const sky = new THREE.Mesh(new THREE.SphereGeometry(160, 48, 24), new THREE.ShaderMaterial({
-    side: THREE.BackSide, depthWrite: false, fog: false,
-    uniforms: { sunDir: { value: sunDir } },
-    vertexShader: "varying vec3 vDir; void main(){ vDir = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }",
-    fragmentShader: `varying vec3 vDir; uniform vec3 sunDir;
-      void main(){
-        float h = clamp(vDir.y, -0.2, 1.0);
-        vec3 zenith = vec3(0.05,0.05,0.055), mid = vec3(0.17,0.12,0.09), horizon = vec3(0.5,0.28,0.15), below = vec3(0.42,0.24,0.14);
-        vec3 c = mix(horizon, mid, smoothstep(0.0, 0.22, h));
-        c = mix(c, zenith, smoothstep(0.18, 0.6, h));
-        c = mix(below, c, smoothstep(-0.04, 0.02, h));
-        float s = max(dot(normalize(vDir), sunDir), 0.0);
-        c += vec3(1.0,0.6,0.28) * pow(s, 40.0) * 0.45 + vec3(1.0,0.5,0.22) * pow(s, 6.0) * 0.1;
-        gl_FragColor = vec4(c, 1.0);
-      }`,
-  }));
-  sky.renderOrder = -1; scene.add(sky);
-
-  // ---------------------------------------------------------------- site
-  const ground = new THREE.Mesh(new THREE.PlaneGeometry(400, 400), M.clay);
+  // ---------------------------------------------------------------- street
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(600, 600), M.grass);
   ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
-  // Georgia pine tree line: a ring of layered silhouettes far away, softened by the fog
-  for (const [rad, hgt, seed, shade] of [[160, 15, 61, 0x2a2418], [130, 11, 62, 0x1c1a12]]) {
+  for (const [rad, hgt, seed, shade] of [[230, 22, 61, 0x8d9c88], [190, 16, 62, 0x6b7d5f]]) {
     const ring = new THREE.Mesh(new THREE.CylinderGeometry(rad, rad, hgt, 96, 1, true), new THREE.MeshLambertMaterial({
-      map: treeline(seed), color: shade, transparent: true, alphaTest: 0.4, side: THREE.BackSide, depthWrite: true,
+      map: treeline(seed), color: shade, transparent: true, alphaTest: 0.4, side: THREE.BackSide, depthWrite: true, fog: false,
     }));
     ring.position.y = hgt / 2 - 0.5; scene.add(ring);
   }
-  const Y0 = 0.6; // top of the foundation
-  const slab = new THREE.Mesh(new THREE.BoxGeometry(8.6, Y0, 12.6), M.concrete);
-  slab.position.y = Y0 / 2; scene.add(slab);
+  const hood = neighborhood(M, { clear: [-10, 6, -9, 6.3], seed: 5, rows: 2 });
+  scene.add(hood.root);
 
-  // lumber pile and a truss bundle waiting on dunnage, for scale
-  const pileR = rng(77);
-  const pile = new THREE.Group();
-  for (let row = 0; row < 4; row++) for (let i = 0; i < 9 - row; i++) {
-    const b = new THREE.Mesh(new THREE.BoxGeometry(4.9 + pileR() * 0.1, 0.038, 0.089), pileR() < 0.5 ? M.wood : M.wood2);
-    b.position.set(0, 0.06 + row * 0.04, (i - (9 - row) / 2) * 0.095 + row * 0.02); b.rotation.y = (pileR() - 0.5) * 0.02; pile.add(b);
+  // foundation (by others): concrete stem walls around a crawlspace, top at Y0
+  const Y0 = 0.6;
+  const fnd = new THREE.Group();
+  for (const [w, d, x, z] of [[8.6, 0.2, 0, 6.2], [8.6, 0.2, 0, -6.2], [0.2, 12.2, 4.2, 0], [0.2, 12.2, -4.2, 0]]) {
+    const m = new THREE.Mesh(boxUV(new THREE.BoxGeometry(w, Y0, d), 3), M.concrete); m.position.set(x, Y0 / 2, z); fnd.add(m);
   }
-  pile.position.set(8.2, 0, 4.5); pile.rotation.y = 0.3; scene.add(pile);
+  shadowAll(fnd); scene.add(fnd);
+
+  // Truss Tech delivery: a roof-truss bundle on dunnage at the side of the lot
   const bundle = new THREE.Group();
   const rt = roofTruss({ seed: 90 });
   for (let i = 0; i < 6; i++) {
@@ -102,16 +86,22 @@ export function start(hero) {
     g.rotation.x = -Math.PI / 2; g.position.y = 0.16 + i * 0.045; bundle.add(g);
   }
   [-2.4, 0, 2.4].forEach((x) => { const d = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.1, 3.4), M.wood2); d.position.set(x, 0.05, 1.2); bundle.add(d); });
-  bundle.position.set(-9.5, 0, -6.5); bundle.rotation.y = -0.5; scene.add(bundle);
-  shadowAll(pile); shadowAll(bundle);
-  slab.castShadow = slab.receiveShadow = true;
+  bundle.position.set(-7.4, 0, 0.5); bundle.rotation.y = Math.PI / 2 + 0.08; scene.add(bundle);
+  shadowAll(bundle);
 
   // ---------------------------------------------------------------- the build
   const anims = []; // {obj, start, dur, apply(p)}
   const zs = []; for (let z = -5.8; z <= 5.81; z += 0.61) zs.push(z);
-  const puffs = [];
 
-  // floor trusses
+  // work by others: translucent grey with an outline, fading in (no assembly shown)
+  function ghost(w, h, d) {
+    const geo = new THREE.BoxGeometry(w, h, d), mat = M.ghost.clone(), edge = M.ghostEdge.clone();
+    const g = new THREE.Group(); g.add(new THREE.Mesh(geo, mat), new THREE.LineSegments(new THREE.EdgesGeometry(geo), edge));
+    g.userData.fade = (k) => { mat.opacity = 0.5 * k; edge.opacity = 0.55 * k; g.visible = k > 0; };
+    g.userData.fade(0); scene.add(g); return g;
+  }
+
+  // 1 · floor trusses (Truss Tech), set on the foundation 24" o.c.
   const fts = [floorTruss({ seed: 2 }), floorTruss({ seed: 5 })];
   zs.forEach((z, i) => {
     const ft = fts[i % 2], g = new THREE.Group();
@@ -124,58 +114,32 @@ export function start(hero) {
       g.visible = p > 0;
     }, land: [0, Y0, z, 10] });
   });
+  const FLOOR_END = 0.5 + (zs.length - 1) * 0.09 + 0.75;
   const Y1 = Y0 + 0.4;
 
-  // subfloor (OSB 4x8), laid course by course
-  const osbG = new THREE.BoxGeometry(2.44, 0.018, 1.22);
-  let k = 0;
-  for (let zi = 0; zi < 10; zi++) for (let xi = 0; xi < 4; xi++) {
-    const w = xi === 3 ? 8.3 - 3 * 2.44 : 2.44, geo = xi === 3 ? new THREE.BoxGeometry(w, 0.018, 1.22) : osbG;
-    const m = new THREE.Mesh(geo, M.osb); m.castShadow = m.receiveShadow = true;
-    m.material = M.osb;
-    const x = -4.15 + xi * 2.44 + w / 2, z = -6.1 + (zi + 0.5) * 1.22 + (xi % 2) * 0;
-    const uvo = rng(k + 3)(); const uv = m.geometry.attributes.uv; // vary OSB per panel
-    if (geo !== osbG) for (let q = 0; q < uv.count; q++) uv.setX(q, uv.getX(q) * 0.4 + uvo);
-    scene.add(m);
-    const start = 2.6 + k * 0.035; k++;
-    anims.push({ obj: m, start, dur: 0.5, apply(p) { const e = ease.outCubic(p); m.position.set(x, Y1 + 0.009 + (1 - e) * 0.9, z); m.rotation.x = (1 - e) * 0.25; m.visible = p > 0; } });
-  }
-  const Y2 = Y1 + 0.018;
+  // 2 · subfloor and walls (framing crew, not Truss Tech)
+  const deck = ghost(8.6, 0.02, 12.6); deck.position.set(0, Y1 + 0.01, 0);
+  const Y2 = Y1 + 0.02, WH = 2.44, WT = 0.14;
+  const walls = [[8.6, WT, 0, 6.23], [8.6, WT, 0, -6.23], [WT, 12.32, 4.23, 0], [WT, 12.32, -4.23, 0]].map(([w, d, x, z]) => {
+    const g = ghost(w, WH, d); g.position.set(x, Y2 + WH / 2, z); return g;
+  });
+  const OTHERS = FLOOR_END + 0.5, OTHERS_END = OTHERS + 1.6;
+  anims.push({ obj: deck, start: OTHERS, dur: 0.6, apply(p) { deck.userData.fade(ease.outCubic(p)); } });
+  walls.forEach((g, i) => anims.push({ obj: g, start: OTHERS + 0.5 + i * 0.12, dur: 0.7, apply(p) { g.userData.fade(ease.outCubic(p)); } }));
+  const YB = Y2 + WH;
 
-  // walls: framed flat on the deck, then tilted up into place
-  function wall({ L, at, rotY, opening, start, seed }) {
-    const outer = new THREE.Group(), tilt = new THREE.Group();
-    outer.position.copy(at); outer.rotation.y = rotY; outer.add(tilt);
-    const frame = new THREE.Mesh(wallFrame({ L, opening, seed }), seed % 2 ? M.wood : M.wood2);
-    frame.position.z = 0.0445; tilt.add(frame);
-    const [ox, ow] = opening;
-    for (let x = -L / 2; x < L / 2 - 0.01; x += 1.22) {
-      const w = Math.min(1.22, L / 2 - x), cx = x + w / 2;
-      if (Math.abs(cx - ox) < ow / 2 + 0.61) continue; // leave the opening area unsheathed
-      const s = new THREE.Mesh(new THREE.BoxGeometry(w - 0.004, 2.44, 0.011), M.osb);
-      s.position.set(cx, 1.22, -0.0055); tilt.add(s);
-    }
-    shadowAll(outer); scene.add(outer);
-    anims.push({ obj: outer, start, dur: 1.5, apply(p) { tilt.rotation.x = (1 - ease.inOutCubic(p)) * (Math.PI / 2); outer.visible = p > 0; }, land: [at.x, Y2, at.z, 16, p0 => p0] });
-  }
-  wall({ L: 12.2, at: new THREE.Vector3(4.15, Y2, 0), rotY: -Math.PI / 2, opening: [-2.2, 1.8], start: 4.3, seed: 4 });
-  wall({ L: 12.2, at: new THREE.Vector3(-4.15, Y2, 0), rotY: Math.PI / 2, opening: [2.2, 1.8], start: 4.6, seed: 7 });
-  wall({ L: 8.12, at: new THREE.Vector3(0, Y2, 6.1), rotY: Math.PI, opening: [0, 1.2], start: 5.5, seed: 9 });
-  wall({ L: 8.12, at: new THREE.Vector3(0, Y2, -6.1), rotY: 0, opening: [-1.6, 1.2], start: 5.75, seed: 12 });
-  const YB = Y2 + 2.44;
-
-  // roof trusses, craned in
+  // 3 · roof trusses (Truss Tech), craned onto the walls starting at the gable end
   const rts = [roofTruss({ seed: 1 }), roofTruss({ seed: 8 }), roofTruss({ seed: 13 })];
   const cableGeo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]);
   const cable = new THREE.Line(cableGeo, M.cable); scene.add(cable);
   const hook = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.22, 0.08), M.steelDark); hook.castShadow = true; scene.add(hook);
   const spreader = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.06, 0.06), M.steelDark); spreader.castShadow = true; scene.add(spreader);
-  const lifts = [];
+  const lifts = [], ROOF0 = OTHERS_END + 0.6;
   zs.forEach((z, i) => {
     const t = rts[i % 3], g = new THREE.Group(), r = rng(500 + i);
     g.add(new THREE.Mesh(t.wood, i % 2 ? M.wood2 : M.wood), new THREE.Mesh(t.steel, M.plate));
     shadowAll(g); scene.add(g);
-    const sx = (r() - 0.5) * 1.2, sy = 4.2 + r() * 1.2, yaw = (r() - 0.5) * 0.8, start = 7.4 + i * 0.46, dur = 1.0;
+    const sx = (r() - 0.5) * 1.2, sy = 4.2 + r() * 1.2, yaw = (r() - 0.5) * 0.8, start = ROOF0 + i * 0.46, dur = 1.0;
     const L = { g, z, rise: t.rise, start, dur };
     lifts.push(L);
     anims.push({ obj: g, start, dur, apply(p) {
@@ -185,16 +149,18 @@ export function start(hero) {
       g.visible = p > 0;
     }, land: [0, YB, z, 8] });
   });
-  // ridge board-like continuity: a lateral brace along the top chords appears at the end
-  const brace = new THREE.Mesh(new THREE.BoxGeometry(0.089, 0.038, 12.0), M.wood2);
-  brace.castShadow = true; scene.add(brace);
-  const braceStart = 7.4 + zs.length * 0.46 + 0.8;
-  anims.push({ obj: brace, start: braceStart, dur: 0.9, apply(p) { const e = ease.outCubic(p); brace.scale.z = Math.max(0.001, e); brace.position.set(-1.2, YB + rts[0].rise * 0.72 + 0.1, -6 + 6 * e); brace.visible = p > 0; } });
-  const END = braceStart + 1.2;
+  // the crew's temporary ground braces hold the first truss plumb (grey: installation, not product)
+  const braces = [-2.2, 2.2].map((x) => {
+    const top = new THREE.Vector3(x, YB + rts[0].rise * (1 - Math.abs(x) / 4.15) - 0.1, zs[0]), foot = new THREE.Vector3(x, 0, zs[0] - 4.2);
+    const len = top.distanceTo(foot), g = ghost(0.04, 0.09, len);
+    g.position.copy(top).add(foot).multiplyScalar(0.5); g.lookAt(top); return g;
+  });
+  anims.push({ obj: braces[0], start: ROOF0 + 1.0, dur: 0.5, apply(p) { braces.forEach((b) => b.userData.fade(ease.outCubic(p))); } });
+  const END = ROOF0 + zs.length * 0.46 + 1.2;
 
   // ---------------------------------------------------------------- particles: dust motes + landing puffs
   const N = 900, pos = new Float32Array(N * 3), alpha = new Float32Array(N), size = new Float32Array(N), vel = new Float32Array(N * 3), life = new Float32Array(N);
-  const motes = 260, mr = rng(4242);
+  const motes = 120, mr = rng(4242);
   for (let i = 0; i < motes; i++) {
     pos.set([(mr() - 0.5) * 26, mr() * 9, (mr() - 0.5) * 26], i * 3);
     vel.set([(mr() - 0.5) * 0.08, 0.02 + mr() * 0.05, (mr() - 0.5) * 0.08], i * 3);
@@ -205,10 +171,10 @@ export function start(hero) {
   pg.setAttribute("alpha", new THREE.BufferAttribute(alpha, 1));
   pg.setAttribute("size", new THREE.BufferAttribute(size, 1));
   const pm = new THREE.ShaderMaterial({
-    uniforms: { map: { value: softDot() }, color: { value: new THREE.Color(0xffd7a0) }, scale: { value: 500 } },
+    uniforms: { map: { value: softDot() }, color: { value: new THREE.Color(0xf3ede2) }, scale: { value: 500 } },
     vertexShader: "attribute float alpha; attribute float size; varying float vA; uniform float scale; void main(){ vA = alpha; vec4 mv = modelViewMatrix * vec4(position,1.0); gl_PointSize = size * scale / -mv.z; gl_Position = projectionMatrix * mv; }",
     fragmentShader: "uniform sampler2D map; uniform vec3 color; varying float vA; void main(){ float a = texture2D(map, gl_PointCoord).a * vA; if (a < 0.01) discard; gl_FragColor = vec4(color, a); }",
-    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+    transparent: true, depthWrite: false, blending: THREE.NormalBlending,
   });
   const points = new THREE.Points(pg, pm); points.frustumCulled = false; scene.add(points);
   let nextP = motes;
@@ -287,9 +253,9 @@ export function start(hero) {
     if (label) {
       const fl = anims.slice(0, zs.length).filter((a) => t >= a.start + a.dur).length;
       const rf = lifts.filter((l) => t >= l.start + l.dur).length;
-      label.textContent = t < 2.6 ? `Floor system · ${String(fl).padStart(2, "0")} / ${zs.length} trusses`
-        : t < 4.3 ? "Subfloor · OSB sheathing" : t < 7.4 ? "Walls · tilted up into place"
-        : rf < zs.length ? `Roof · ${String(rf).padStart(2, "0")} / ${zs.length} trusses` : `Frame complete · ${zs.length * 2} trusses`;
+      label.textContent = t < OTHERS ? `Floor trusses · ${String(fl).padStart(2, "0")} / ${zs.length}`
+        : t < ROOF0 ? "Subfloor and walls · by the framing crew"
+        : rf < zs.length ? `Roof trusses · ${String(rf).padStart(2, "0")} / ${zs.length}` : `Floor and roof trusses · ${zs.length * 2} in place`;
     }
   }
 
