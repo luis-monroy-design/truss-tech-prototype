@@ -4,7 +4,7 @@
 :root {
   /* Color, theme Albura (light) */
   --surface:#f0eee5; --surface-raised:#f9f8f2; --surface-sunken:#e4e1d6; --surface-inverse:#15140f;
-  --ink:#15140f; --ink-muted:#57544a; --ink-faint:#7c786c; --on-inverse:#f0eee5; --on-inverse-muted:#aba79b;
+  --ink:#15140f; --ink-muted:#57544a; --ink-faint:#676358; --on-inverse:#f0eee5; --on-inverse-muted:#aba79b;
   --line:#cdcac0; --line-strong:#7c786c;
   --accent:#6f5406; --on-accent:#f9f8f2;
   --cta:#e9b93f; --cta-deep:#d49e22; --on-cta:#15140f; --cta-glow:rgba(233,185,63,.2);

@@ -62,8 +62,8 @@
   var wordBlocks = Array.prototype.slice.call(document.querySelectorAll("[data-reveal-words]"));
   wordBlocks.forEach(function (b) {
     var text = b.textContent.trim();
-    b.setAttribute("aria-label", text);
-    b.innerHTML = text.split(/\s+/).map(function (w) { return '<span class="rw" aria-hidden="true">' + w + "</span>"; }).join(" ");
+    b.innerHTML = '<span class="sr-only">' + b.innerHTML + "</span>" +
+      text.split(/\s+/).map(function (w) { return '<span class="rw" aria-hidden="true">' + w + "</span>"; }).join(" ");
   });
   function revealWords() {
     if (reduce) return;
