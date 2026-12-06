@@ -2,7 +2,9 @@
 // Sign-in with Supabase Auth (email + password). Data is read and written through Supabase (PostgREST)
 // with the signed-in user's token; the database only answers to people listed in staff_members.
 
-import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm";
+// supabase-js 2.45.4 (UMD build) and PDF.js 3.11.174 are served from vendor/ on this site, not from a CDN,
+// so a compromised CDN cannot run code with the team's session. The page loads vendor/supabase.js first.
+const { createClient } = window.supabase;
 
 const BASE = "https://sqnnvmdsidgcxfppscao.supabase.co";
 const API = BASE + "/rest/v1";
@@ -821,7 +823,7 @@ function showViewerFile() {
 }
 
 // PDF preview with PDF.js (same look in every browser, phones included). Falls back to the browser's own viewer.
-const PDFJS = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/";
+const PDFJS = "vendor/"; // pdf.min.js + pdf.worker.min.js 3.11.174, same files as cdnjs
 let pdfjsReady;
 function loadPdfJs() {
   pdfjsReady ||= new Promise((resolve, reject) => {
