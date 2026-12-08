@@ -1,0 +1,32 @@
+# Keeps the free Supabase project (truss-tech-website) from being paused for inactivity:
+# Supabase pauses free projects after 7 days with too little activity. This calls a read-only
+# database function every 2 days. If the call fails, the run fails and GitHub emails the repo owner.
+# The key below is the publishable key, already public in the site's own scripts.
+name: Supabase keep-alive
+
+on:
+  schedule:
+    - cron: "17 13 */2 * *"   # every 2 days, 13:17 UTC
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Call public.keepalive()
+        env:
+          SUPABASE_URL: https://sqnnvmdsidgcxfppscao.supabase.co
+          SUPABASE_KEY: sb_publishable__m3o11fBcxJeWI6x9SjIYg_CMNNnsLA
+        run: |
+          for i in 1 2 3; do
+            code=$(curl -s -o out.txt -w "%{http_code}" -X POST "$SUPABASE_URL/rest/v1/rpc/keepalive" \
+              -H "apikey: $SUPABASE_KEY" -H "Content-Type: application/json" -d '{}')
+            echo "Attempt $i: HTTP $code, response $(cat out.txt)"
+            [ "$code" = "200" ] && exit 0
+            sleep 30
+          done
+          echo "::error::Supabase did not answer. The project may be paused: open the Supabase dashboard and restore it."
+          exit 1
