@@ -8,8 +8,8 @@
 // Pointer and scroll move the camera.
 import {
   THREE, rng, lerp, clamp01, ease, materials, siteMaterials, neighborhood, daySky, roofTruss, floorTruss, softDot, shadowAll, metalReflections, boxUV,
-} from "./kit.js?v=1796763947";
-import { createIntro } from "./intro.js?v=1796763947";
+} from "./kit.js?v=1796764030";
+import { createIntro } from "./intro.js?v=1796764030";
 
 // Distant tree line on a transparent strip, tiled around the horizon ring.
 function treeline(seed) {
