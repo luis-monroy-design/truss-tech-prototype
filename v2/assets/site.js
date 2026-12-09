@@ -158,7 +158,10 @@
     var userPaused = false, visible = false, loaded = false;
     function load() {
       if (loaded) return; loaded = true;
-      v.src = window.matchMedia("(max-width: 720px)").matches ? v.getAttribute("data-src-sm") : v.getAttribute("data-src");
+      // 1080p where the section is wide on screen (in device pixels); 720p on phones and smaller windows
+      var need = sec.clientWidth * (window.devicePixelRatio || 1);
+      var phone = window.matchMedia("(max-width: 720px)").matches;
+      v.src = !phone && need > 1400 ? v.getAttribute("data-src") : v.getAttribute("data-src-sm");
     }
     function sync() {
       if (visible && !userPaused && !document.hidden) { var p = v.play(); if (p && p.catch) p.catch(function () {}); }

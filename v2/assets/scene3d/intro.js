@@ -2,7 +2,7 @@
 // plates are pressed on, then the same members re-form through the common truss profiles and end as an
 // open-web floor truss, which hands over to the jobsite scene. Drawn as an overlay: hero.js renders the
 // jobsite first and this scene on top with `fade` (1 = backdrop fully covers it).
-import { THREE, rng, lerp, clamp01, ease } from "./kit.js?v=1796851245";
+import { THREE, rng, lerp, clamp01, ease } from "./kit.js?v=1796853675";
 
 const H = 4.15, R = H * 0.5, OH = 0.45; // half span, rise at 6/12, overhang
 const tailL = [-H - OH, -OH * 0.5], tailR = [H + OH, -OH * 0.5], P = [0, R];
