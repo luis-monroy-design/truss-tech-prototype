@@ -149,5 +149,28 @@
     form.addEventListener("input", check); form.addEventListener("change", check); check();
   }
 
+  // Background videos: load only near the viewport, the small file on phones, play only while visible.
+  // Reduced motion or data saver keeps the poster still. The toggle pauses and resumes (WCAG 2.2.2).
+  Array.prototype.forEach.call(document.querySelectorAll("video[data-bg-video]"), function (v) {
+    var conn = navigator.connection || {};
+    if (reduce || conn.saveData || !("IntersectionObserver" in window)) return;
+    var sec = v.closest("section") || v.parentNode, btn = sec.querySelector("[data-bg-video-toggle]");
+    var userPaused = false, visible = false, loaded = false;
+    function load() {
+      if (loaded) return; loaded = true;
+      v.src = window.matchMedia("(max-width: 720px)").matches ? v.getAttribute("data-src-sm") : v.getAttribute("data-src");
+    }
+    function sync() {
+      if (visible && !userPaused && !document.hidden) { var p = v.play(); if (p && p.catch) p.catch(function () {}); }
+      else v.pause();
+      if (btn) { btn.textContent = userPaused ? "Play video" : "Pause video"; btn.setAttribute("aria-pressed", userPaused ? "true" : "false"); }
+    }
+    new IntersectionObserver(function (es) {
+      es.forEach(function (e) { visible = e.isIntersecting; if (visible) load(); sync(); });
+    }, { rootMargin: "300px 0px" }).observe(sec);
+    document.addEventListener("visibilitychange", sync);
+    if (btn) { btn.hidden = false; btn.addEventListener("click", function () { userPaused = !userPaused; sync(); }); }
+  });
+
   onScroll();
 })();

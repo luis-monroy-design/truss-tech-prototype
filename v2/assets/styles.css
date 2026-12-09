@@ -761,3 +761,34 @@ fieldset { border:0; margin:0; padding:0; min-width:0; }
   .hero-inner > .hero-foot { margin-top:auto; }
   .hero-inner > .btns { margin-bottom:var(--space-12); }
 }
+
+/* ---------- Featured market under the hero: Build-to-Rent over a looping construction video ----------
+   The video stays bright; contrast for the copy comes from a soft dark wash on the copy side only. */
+.feature-video { position:relative; isolation:isolate; overflow:hidden; min-height:82vh; min-height:82svh; display:flex; flex-direction:column; justify-content:center;
+  background:var(--madera-carbon) url("img/btr-loop-poster.webp") center/cover no-repeat; color:var(--madera-albura);
+  --ink:var(--madera-albura); --ink-muted:#e4e1d6; --focus:var(--madera-albura); }
+.feature-video__media { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; z-index:-2; filter:saturate(1.08) contrast(1.03); }
+.feature-video::before { content:""; position:absolute; inset:0; z-index:-1; pointer-events:none;
+  background:linear-gradient(90deg, rgba(21,20,15,.78) 0%, rgba(21,20,15,.55) 32%, rgba(21,20,15,.12) 58%, rgba(21,20,15,0) 72%),
+             linear-gradient(0deg, rgba(21,20,15,.45) 0%, rgba(21,20,15,0) 22%); }
+.feature-video__inner { padding-top:var(--space-24); padding-bottom:var(--space-24); }
+.feature-video__inner > * { max-width:520px; text-shadow:0 1px 18px rgba(21,20,15,.45); }
+.feature-video .vt-cota { color:var(--cta); margin-bottom:var(--space-6); }
+.feature-video h2 { color:var(--madera-albura); }
+.feature-video__text { margin:var(--space-6) 0 0; font-size:19px; line-height:1.5; color:#f0eee5; max-width:40ch; }
+.feature-video .btns { display:flex; flex-wrap:wrap; gap:var(--space-8); align-items:center; margin-top:var(--space-12); text-shadow:none; }
+.feature-video .vt-btn--quiet { color:var(--madera-albura); }
+.feature-video .vt-btn--quiet:hover { color:var(--cta); }
+.feature-video__foot { position:absolute; left:0; right:0; bottom:0; display:flex; justify-content:space-between; align-items:center; gap:var(--space-4);
+  padding:var(--space-4) var(--margin); color:rgba(240,238,229,.85); }
+.feature-video__toggle { font:inherit; color:inherit; background:rgba(21,20,15,.45); border:1px solid rgba(240,238,229,.35); border-radius:var(--radius-pleno);
+  padding:6px 14px; cursor:pointer; backdrop-filter:blur(6px); }
+.feature-video__toggle:hover { border-color:var(--madera-albura); }
+.feature-video__toggle:focus-visible, .feature-video a:focus-visible { outline:2px solid var(--madera-albura); outline-offset:3px; }
+@media (max-width: 720px) {
+  .feature-video { min-height:88svh; justify-content:flex-end; }
+  .feature-video::before { background:linear-gradient(0deg, rgba(21,20,15,.86) 0%, rgba(21,20,15,.72) 45%, rgba(21,20,15,.25) 70%, rgba(21,20,15,0) 84%); }
+  .feature-video .vt-cota { color:var(--madera-albura); }
+  .feature-video__inner { padding-top:var(--space-16); padding-bottom:calc(var(--space-16) + 24px); }
+  .feature-video .btns .vt-btn--primary { width:100%; }
+}
