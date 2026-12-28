@@ -1,8 +1,8 @@
 // Truss Tech · product page viewer: one roof or floor truss on a studio light. It opens close to a joint and pulls back;
 // drag to turn it (it keeps its momentum), tap a joint to look at the plate up close, tap again to go back.
-import { THREE, HIGH, lerp, clamp01, ease, look, materials, keyLight, PROFILES, trussGeometry, trussSet, orbit, breathe } from "./kit.js?v=1798475884";
-import { Stage } from "./stage.js?v=1798475884";
-import { Clay, mat4 } from "./model.js?v=1798475884";
+import { THREE, HIGH, lerp, clamp01, ease, look, materials, keyLight, PROFILES, trussGeometry, trussSet, orbit, breathe } from "./kit.js?v=1798476356";
+import { Stage } from "./stage.js?v=1798476356";
+import { Clay, mat4 } from "./model.js?v=1798476356";
 
 export async function start(el) {
   const floor = el.dataset.trussViewer === "floor", reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;

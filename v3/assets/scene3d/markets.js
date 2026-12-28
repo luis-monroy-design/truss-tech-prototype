@@ -1,9 +1,9 @@
 // Truss Tech · market cards: a small architect's model per market that assembles in its real order when it scrolls into
 // view, and turns with the pointer. Buildings by others are grey; roof and floor trusses are wood and steel.
 // One shared renderer draws every card into its own 2D canvas (no WebGL context per card).
-import { THREE, HIGH, rng, lerp, clamp01, span, ease, look, materials, keyLight, PROFILES, trussGeometry, trussSet, orbit, breathe } from "./kit.js?v=1798475884";
-import { Stage } from "./stage.js?v=1798475884";
-import { Clay, mat4, trees } from "./model.js?v=1798475884";
+import { THREE, HIGH, rng, lerp, clamp01, span, ease, look, materials, keyLight, PROFILES, trussGeometry, trussSet, orbit, breathe } from "./kit.js?v=1798476356";
+import { Stage } from "./stage.js?v=1798476356";
+import { Clay, mat4, trees } from "./model.js?v=1798476356";
 
 // ---------------------------------------------------------------- helpers
 // Grey walls with real openings (dark behind), base at y. holes per side: [center, width, sill, head]

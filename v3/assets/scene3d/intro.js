@@ -2,8 +2,8 @@
 //   Layout lines are projected on the jig table, cut lumber slides into place against the stops, connector plates are
 //   set on the joints and a roller press drives them in. The truss is then stood up, and the same slots re-form through
 //   the common profiles until they end as an open-web floor truss.
-import { THREE, HIGH, rng, lerp, clamp01, span, ease, PROFILES, Lumber, boardSeed } from "./kit.js?v=1798475884";
-import { jigTable, jigStops, rollerPress, lightLines, outline } from "./model.js?v=1798475884";
+import { THREE, HIGH, rng, lerp, clamp01, span, ease, PROFILES, Lumber, boardSeed } from "./kit.js?v=1798476356";
+import { jigTable, jigStops, rollerPress, lightLines, outline } from "./model.js?v=1798476356";
 
 const TEETH = 0.0095; // the plates rest on their teeth until the roller reaches them
 

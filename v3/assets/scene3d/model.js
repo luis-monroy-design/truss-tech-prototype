@@ -1,7 +1,7 @@
 // Truss Tech · everything that is NOT the product: the jig table and roller press in the plant, the crane, the flatbed,
 // the crew, the framing crew's walls and the neighborhood. All of it is matte grey, like an architect's model, so the
 // wood-and-steel trusses are the only thing that reads as product.
-import { THREE, rng, lerp } from "./kit.js?v=1798475884";
+import { THREE, rng, lerp } from "./kit.js?v=1798476356";
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z), UP = V(0, 1, 0);
 export const mat4 = (x = 0, y = 0, z = 0, ry = 0, rx = 0, rz = 0, s = 1) => new THREE.Matrix4().compose(V(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz, "YXZ")), typeof s === "number" ? V(s, s, s) : V(...s));

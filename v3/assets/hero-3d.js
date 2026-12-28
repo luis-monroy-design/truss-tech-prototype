@@ -34,16 +34,16 @@ const whenIdle = (fn) => {
 if (!gl2 || light) fallback();
 else {
   if (hero && hero.querySelector("[data-hero-3d]")) {
-    whenIdle(() => import("./scene3d/hero.js?v=1798475884").then((m) => m.start(hero)).catch((e) => { console.warn("3D hero unavailable:", e); fallback(); }));
+    whenIdle(() => import("./scene3d/hero.js?v=1798476356").then((m) => m.start(hero)).catch((e) => { console.warn("3D hero unavailable:", e); fallback(); }));
   }
   document.querySelectorAll("[data-markets]").forEach((el) => {
-    if (el.querySelector("[data-market]")) whenNear(el, () => import("./scene3d/markets.js?v=1798475884").then((m) => m.start(el)).catch((e) => { el.classList.remove("has-3d"); console.warn("3D markets unavailable:", e); }));
+    if (el.querySelector("[data-market]")) whenNear(el, () => import("./scene3d/markets.js?v=1798476356").then((m) => m.start(el)).catch((e) => { el.classList.remove("has-3d"); console.warn("3D markets unavailable:", e); }));
   });
   const proc = document.querySelector("[data-process]");
   if (proc && proc.querySelector("[data-proc-3d]")) {
-    whenNear(proc, () => import("./scene3d/process.js?v=1798475884").then((m) => m.start(proc)).catch((e) => { proc.classList.remove("has-3d"); console.warn("3D process unavailable:", e); }), "600px 0px");
+    whenNear(proc, () => import("./scene3d/process.js?v=1798476356").then((m) => m.start(proc)).catch((e) => { proc.classList.remove("has-3d"); console.warn("3D process unavailable:", e); }), "600px 0px");
   }
   document.querySelectorAll("[data-truss-viewer]").forEach((el) => {
-    whenNear(el, () => whenIdle(() => import("./scene3d/viewer.js?v=1798475884").then((m) => m.start(el)).catch((e) => { el.classList.remove("has-3d"); console.warn("3D viewer unavailable:", e); })));
+    whenNear(el, () => whenIdle(() => import("./scene3d/viewer.js?v=1798476356").then((m) => m.start(el)).catch((e) => { el.classList.remove("has-3d"); console.warn("3D viewer unavailable:", e); })));
   });
 }

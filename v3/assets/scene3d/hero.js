@@ -7,10 +7,10 @@
 //     first ones the day speeds up (moving shadows) until the far gable closes the row;
 //   5 the finished home closes over the frame as a cutaway, so the trusses stay in view. Lights down, start again.
 // Only trusses are wood and steel. Pointer and scroll nudge the camera.
-import { THREE, HIGH, look, materials, backdrop, keyLight, lerp, clamp01, span, ease, PROFILES, trussGeometry, trussSet, track, orbit, breathe } from "./kit.js?v=1798475884";
-import { Stage } from "./stage.js?v=1798475884";
-import { Clay, mat4, crane as makeCrane, studWall, neighborhood, person } from "./model.js?v=1798475884";
-import { createShop } from "./intro.js?v=1798475884";
+import { THREE, HIGH, look, materials, backdrop, keyLight, lerp, clamp01, span, ease, PROFILES, trussGeometry, trussSet, track, orbit, breathe } from "./kit.js?v=1798476356";
+import { Stage } from "./stage.js?v=1798476356";
+import { Clay, mat4, crane as makeCrane, studWall, neighborhood, person } from "./model.js?v=1798476356";
+import { createShop } from "./intro.js?v=1798476356";
 
 const HALF = 4.3, DEPTH = 6.1, STEP = 0.61, Y0 = 0.6, FD = 0.46, Y1 = Y0 + FD, Y2 = Y1 + 0.02, WH = 2.44, YB = Y2 + WH; // meters
 const CLAY = [0.86, 0.95, 1.07]; // neutral grey under the warm sun

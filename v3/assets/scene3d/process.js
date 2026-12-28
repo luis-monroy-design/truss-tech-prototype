@@ -2,9 +2,9 @@
 //   1 the plan unrolls · 2 its truss lifts off the sheet as gold linework, takes load, and becomes wood and steel ·
 //   3 it is laid back down and pressed, and the stack grows next to the written quote · 4 the banded bundle is lifted
 //   onto a flatbed and leaves. The sheets carry no figures on purpose. Everything here is a 3:10 model.
-import { THREE, HIGH, lerp, clamp01, span, ease, look, materials, keyLight, PROFILES, trussGeometry, trussSet, track, orbit, breathe } from "./kit.js?v=1798475884";
-import { Stage } from "./stage.js?v=1798475884";
-import { Clay, mat4, jigTable, rollerPress, flatbed, lightLines, outline, rope } from "./model.js?v=1798475884";
+import { THREE, HIGH, lerp, clamp01, span, ease, look, materials, keyLight, PROFILES, trussGeometry, trussSet, track, orbit, breathe } from "./kit.js?v=1798476356";
+import { Stage } from "./stage.js?v=1798476356";
+import { Clay, mat4, jigTable, rollerPress, flatbed, lightLines, outline, rope } from "./model.js?v=1798476356";
 
 const K = 0.3, N = 9, V = (x, y, z) => new THREE.Vector3(x, y, z);
 

@@ -3,7 +3,7 @@
 //         field (close-ups only), filmic tone curve, light vignette and dithering.
 //   mid:  drawn straight to the canvas with the browser's antialiasing and the same tone curve.
 // If frames take too long the stage lowers its own resolution first and its effects second.
-import { THREE, HIGH, clamp01 } from "./kit.js?v=1798475884";
+import { THREE, HIGH, clamp01 } from "./kit.js?v=1798476356";
 
 const VS = "varying vec2 vUv; void main(){ vUv = position.xy * .5 + .5; gl_Position = vec4(position.xy, 0., 1.); }";
 const IGN = "float ign(vec2 p){ return fract(52.9829189 * fract(dot(p, vec2(.06711056, .00583715)))); }";
@@ -74,7 +74,7 @@ export class Stage {
     r.debug.checkShaderErrors = /[?&]q3d/.test(location.search);
     r.outputColorSpace = THREE.SRGBColorSpace; r.toneMapping = THREE.CustomToneMapping; r.toneMappingExposure = 1;
     r.shadowMap.enabled = true; r.shadowMap.type = HIGH ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap; r.setClearColor(0x000000, alpha ? 0 : 1);
-    if (className) r.domElement.className = className; host[prepend ? "prepend" : "append"](r.domElement);
+    r.domElement.setAttribute("aria-hidden", "true"); if (className) r.domElement.className = className; host[prepend ? "prepend" : "append"](r.domElement);
     Object.assign(this, { host, alpha, post, looks, maxDpr: dpr, minDpr: HIGH ? minDpr : 0, scale: 1, w: 1, h: 1, slow: 0, fast: 0, frames: 0 });
     this.cap = 3.4e6; this.fx = { ao: 1, aoSize: 0.5, bloom: 0.12, vignette: 0.35, dof: 0, focus: 10, ...fx };
     if (post) this.initPost();
